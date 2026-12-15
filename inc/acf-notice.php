@@ -15,7 +15,7 @@ function wdt_acf_pro_notice(): void {
 	}
 	?>
 	<div class="notice notice-error">
-		<p><?php esc_html_e( 'Het WDT-thema heeft Advanced Custom Fields PRO nodig voor de speeldata van voorstellingen. Installeer en activeer de PRO-versie van de plugin.', 'wdt' ); ?></p>
+		<p><?php esc_html_e( 'The WDT theme requires Advanced Custom Fields PRO for show dates. Install and activate the PRO version of the plugin.', 'wdt' ); ?></p>
 	</div>
 	<?php
 }

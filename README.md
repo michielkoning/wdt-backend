@@ -48,6 +48,10 @@ wdt/
 │   ├── acf-notice.php
 │   ├── editor.php
 │   └── images.php
+├── languages/
+│   ├── nl_NL.mo
+│   ├── nl_NL.po
+│   └── wdt.pot
 ├── .editorconfig
 ├── .gitignore
 ├── .phpcs.xml.dist
@@ -70,6 +74,21 @@ wdt/
 | [editor.php](inc/editor.php) | Sets the allowed editor blocks. |
 | [images.php](inc/images.php) | Requests AVIF output when WordPress processes JPEG and HEIC images. |
 
+## Translations
+
+The theme uses the `wdt` text domain. WordPress uses English source strings and loads [Dutch translations](languages/nl_NL.po) for `nl_NL`. To see Dutch labels, choose Nederlands in your WordPress profile or use the Dutch site language. Nuxt translations are maintained separately.
+
+Translate display labels only. Keep REST routes, rewrite slugs, ACF field names and keys stable.
+
+After changing strings, run these WP-CLI commands from the theme directory.
+
+```sh
+wp i18n make-pot . languages/wdt.pot --domain=wdt
+wp i18n update-po languages/wdt.pot languages/nl_NL.po
+```
+
+Review the translations in `languages/nl_NL.po`, then run `wp i18n make-mo languages`. Commit the template, translation source and compiled catalog together. Additional locales use the same filename pattern, such as `nl_BE.mo`.
+
 ## Formatting
 
 [.editorconfig](.editorconfig) follows the [WordPress editor settings](https://github.com/WordPress/wordpress-develop/blob/trunk/.editorconfig). Use an EditorConfig-compatible editor to apply whitespace settings on save.
@@ -91,7 +110,7 @@ Run `composer format` to apply automatic fixes, then review the changes and run 
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
-The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css`, `screenshot.png` and `inc/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
+The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css`, `screenshot.png`, `inc/` and `languages/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
 
 ### 1. Prepare Vimexx
 

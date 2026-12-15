@@ -1,0 +1,216 @@
+# This file is distributed under the same license as the WDT theme.
+msgid ""
+msgstr ""
+"Project-Id-Version: WDT 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/wdt\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-15T20:59:34+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wdt\n"
+
+#. Theme Name of the theme
+#: style.css
+msgid "WDT"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css
+msgid "https://www.wdttoneel.nl/"
+msgstr ""
+
+#. Description of the theme
+#: style.css
+msgid "Headless theme for WDT Toneel. Manage shows, performance dates, directors and authors in WordPress. The separate Nuxt frontend retrieves this content through the REST API and renders the website. This theme renders no public pages. Requires Advanced Custom Fields PRO."
+msgstr ""
+
+#: inc/acf-notice.php:18
+msgid "The WDT theme requires Advanced Custom Fields PRO for show dates. Install and activate the PRO version of the plugin."
+msgstr ""
+
+#: inc/content/activity.php:16
+msgid "Activity"
+msgstr ""
+
+#: inc/content/activity.php:20
+#: inc/content/show.php:300
+msgid "Date"
+msgstr ""
+
+#: inc/content/show.php:13
+#: inc/content/show.php:26
+msgid "Shows"
+msgstr ""
+
+#: inc/content/show.php:14
+msgid "Show"
+msgstr ""
+
+#: inc/content/show.php:15
+msgid "Add New"
+msgstr ""
+
+#: inc/content/show.php:16
+msgid "Add New Show"
+msgstr ""
+
+#: inc/content/show.php:17
+msgid "Edit Show"
+msgstr ""
+
+#: inc/content/show.php:18
+msgid "New Show"
+msgstr ""
+
+#: inc/content/show.php:19
+msgid "View Show"
+msgstr ""
+
+#: inc/content/show.php:20
+msgid "Search Shows"
+msgstr ""
+
+#: inc/content/show.php:21
+msgid "No shows found."
+msgstr ""
+
+#: inc/content/show.php:22
+msgid "No shows found in Trash."
+msgstr ""
+
+#: inc/content/show.php:23
+msgid "Parent Show:"
+msgstr ""
+
+#: inc/content/show.php:43
+msgid "Directors"
+msgstr ""
+
+#: inc/content/show.php:44
+msgid "Director"
+msgstr ""
+
+#: inc/content/show.php:45
+msgid "Search Directors"
+msgstr ""
+
+#: inc/content/show.php:46
+msgid "All Directors"
+msgstr ""
+
+#: inc/content/show.php:47
+msgid "Parent Director"
+msgstr ""
+
+#: inc/content/show.php:48
+msgid "Parent Director:"
+msgstr ""
+
+#: inc/content/show.php:49
+msgid "Edit Director"
+msgstr ""
+
+#: inc/content/show.php:50
+msgid "Update Director"
+msgstr ""
+
+#: inc/content/show.php:51
+msgid "Add New Director"
+msgstr ""
+
+#: inc/content/show.php:52
+msgid "New Director Name"
+msgstr ""
+
+#: inc/content/show.php:67
+#: inc/content/show.php:350
+msgid "Authors"
+msgstr ""
+
+#: inc/content/show.php:68
+msgid "Author"
+msgstr ""
+
+#: inc/content/show.php:69
+msgid "Search Authors"
+msgstr ""
+
+#: inc/content/show.php:70
+msgid "All Authors"
+msgstr ""
+
+#: inc/content/show.php:71
+msgid "Parent Author"
+msgstr ""
+
+#: inc/content/show.php:72
+msgid "Parent Author:"
+msgstr ""
+
+#: inc/content/show.php:73
+msgid "Edit Author"
+msgstr ""
+
+#: inc/content/show.php:74
+msgid "Update Author"
+msgstr ""
+
+#: inc/content/show.php:75
+msgid "Add New Author"
+msgstr ""
+
+#: inc/content/show.php:76
+msgid "New Author Name"
+msgstr ""
+
+#: inc/content/show.php:141
+msgid "Premiere"
+msgstr ""
+
+#: inc/content/show.php:210
+#: inc/content/show.php:214
+msgid "Banner"
+msgstr ""
+
+#: inc/content/show.php:236
+#: inc/content/show.php:240
+msgid "Gallery"
+msgstr ""
+
+#: inc/content/show.php:261
+msgid "Ik ben aanwezig"
+msgstr ""
+
+#: inc/content/show.php:265
+msgid "Ik ben aanwezig ticket link"
+msgstr ""
+
+#: inc/content/show.php:289
+#: inc/content/show.php:293
+msgid "Performance dates"
+msgstr ""
+
+#: inc/content/show.php:296
+#: inc/content/show.php:337
+msgid "Add Row"
+msgstr ""
+
+#: inc/content/show.php:329
+msgid "Plays"
+msgstr ""
+
+#: inc/content/show.php:333
+msgid "Acts"
+msgstr ""
+
+#: inc/content/show.php:341
+msgid "Title"
+msgstr ""
+
+#: inc/content/show.php:361
+msgid "Description"
+msgstr ""

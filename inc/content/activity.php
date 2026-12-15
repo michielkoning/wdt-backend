@@ -13,11 +13,11 @@ function wdt_register_activity_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_699dca8dc2cd1',
-			'title'        => 'Activiteit',
+			'title'        => __( 'Activity', 'wdt' ),
 			'fields'       => [
 				[
 					'key'               => 'field_699dca8d9ab08',
-					'label'             => 'Datum',
+					'label'             => __( 'Date', 'wdt' ),
 					'name'              => 'date',
 					'type'              => 'date_time_picker',
 					'display_format'    => 'j F Y, H:i',

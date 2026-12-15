@@ -73,7 +73,7 @@ jobs:
           bash .github/scripts/deploy.sh "$@"
           REMOTE
           )
-          git archive HEAD functions.php index.php style.css screenshot.png inc .github/scripts/deploy.sh |
+          git archive HEAD functions.php index.php style.css screenshot.png inc languages .github/scripts/deploy.sh |
             ssh -T -p "$SSH_PORT" -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
               "$SSH_USER@$SSH_HOST" "set -- '$DEPLOY_PATH' '$WP_URL' '$PREFLIGHT'; $remote"

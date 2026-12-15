@@ -10,20 +10,20 @@ function wdt_register_show(): void {
 		'show',
 		[
 			'labels'        => [
-				'name'               => 'Voorstellingen',
-				'singular_name'      => 'Voorstelling',
-				'add_new'            => 'Nieuwe voorstelling',
-				'add_new_item'       => 'Nieuwe voorstelling toevoegen',
-				'edit_item'          => 'Voorstelling bewerken',
-				'new_item'           => 'Nieuwe voorstelling',
-				'view_item'          => 'Voorstelling bekijken',
-				'search_items'       => 'Zoeken in voorstellingen',
-				'not_found'          => 'Geen voorstelling gevonden',
-				'not_found_in_trash' => 'Geen voorstellingen gevonden in de prullenbak',
-				'parent_item_colon'  => 'Bovenliggende voorstelling:',
+				'name'               => __( 'Shows', 'wdt' ),
+				'singular_name'      => __( 'Show', 'wdt' ),
+				'add_new'            => __( 'Add New', 'wdt' ),
+				'add_new_item'       => __( 'Add New Show', 'wdt' ),
+				'edit_item'          => __( 'Edit Show', 'wdt' ),
+				'new_item'           => __( 'New Show', 'wdt' ),
+				'view_item'          => __( 'View Show', 'wdt' ),
+				'search_items'       => __( 'Search Shows', 'wdt' ),
+				'not_found'          => __( 'No shows found.', 'wdt' ),
+				'not_found_in_trash' => __( 'No shows found in Trash.', 'wdt' ),
+				'parent_item_colon'  => __( 'Parent Show:', 'wdt' ),
 			],
 			'menu_icon'     => 'dashicons-tickets-alt',
-			'description'   => 'Voorstellingen',
+			'description'   => __( 'Shows', 'wdt' ),
 			'supports'      => [ 'title', 'editor', 'thumbnail', 'excerpt', 'comments', 'custom-fields' ],
 			'public'        => true,
 			'menu_position' => 15,
@@ -40,16 +40,16 @@ function wdt_register_show(): void {
 		'show',
 		[
 			'labels'            => [
-				'name'              => 'Regisseurs',
-				'singular_name'     => 'Regisseur',
-				'search_items'      => 'Zoek in regisseurs',
-				'all_items'         => 'Alle regisseurs',
-				'parent_item'       => 'Hoofd regisseur',
-				'parent_item_colon' => 'Hoofd regisseur:',
-				'edit_item'         => 'Regisseur bewerken',
-				'update_item'       => 'Regisseur bijwerken',
-				'add_new_item'      => 'Regisseur toevoegen',
-				'new_item_name'     => 'Nieuwe regisseur',
+				'name'              => __( 'Directors', 'wdt' ),
+				'singular_name'     => __( 'Director', 'wdt' ),
+				'search_items'      => __( 'Search Directors', 'wdt' ),
+				'all_items'         => __( 'All Directors', 'wdt' ),
+				'parent_item'       => __( 'Parent Director', 'wdt' ),
+				'parent_item_colon' => __( 'Parent Director:', 'wdt' ),
+				'edit_item'         => __( 'Edit Director', 'wdt' ),
+				'update_item'       => __( 'Update Director', 'wdt' ),
+				'add_new_item'      => __( 'Add New Director', 'wdt' ),
+				'new_item_name'     => __( 'New Director Name', 'wdt' ),
 			],
 			'show_admin_column' => true,
 			'rewrite'           => [ 'slug' => 'regisseur' ],
@@ -64,16 +64,16 @@ function wdt_register_show(): void {
 		'show',
 		[
 			'labels'            => [
-				'name'              => 'Auteurs',
-				'singular_name'     => 'Auteur',
-				'search_items'      => 'Zoek in auteurs',
-				'all_items'         => 'Alle auteurs',
-				'parent_item'       => 'Hoofd auteur',
-				'parent_item_colon' => 'Hoofd auteur:',
-				'edit_item'         => 'Auteur bewerken',
-				'update_item'       => 'Auteur bijwerken',
-				'add_new_item'      => 'Auteur toevoegen',
-				'new_item_name'     => 'Nieuwe auteur',
+				'name'              => __( 'Authors', 'wdt' ),
+				'singular_name'     => __( 'Author', 'wdt' ),
+				'search_items'      => __( 'Search Authors', 'wdt' ),
+				'all_items'         => __( 'All Authors', 'wdt' ),
+				'parent_item'       => __( 'Parent Author', 'wdt' ),
+				'parent_item_colon' => __( 'Parent Author:', 'wdt' ),
+				'edit_item'         => __( 'Edit Author', 'wdt' ),
+				'update_item'       => __( 'Update Author', 'wdt' ),
+				'add_new_item'      => __( 'Add New Author', 'wdt' ),
+				'new_item_name'     => __( 'New Author Name', 'wdt' ),
 			],
 			'show_admin_column' => true,
 			'rewrite'           => [ 'slug' => 'auteur' ],
@@ -138,7 +138,7 @@ add_action( 'manage_show_posts_custom_column', 'wdt_show_premiere_column', 10, 2
  * @return string[] Column labels including Première.
  */
 function wdt_add_premiere_column( array $columns ): array {
-	$columns['premiere_date'] = 'Première';
+	$columns['premiere_date'] = __( 'Premiere', 'wdt' );
 	return $columns;
 }
 add_filter( 'manage_show_posts_columns', 'wdt_add_premiere_column' );
@@ -207,11 +207,11 @@ function wdt_register_show_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_69addc2d986b9',
-			'title'        => 'Banner',
+			'title'        => __( 'Banner', 'wdt' ),
 			'fields'       => [
 				[
 					'key'               => 'field_69addc2d92623',
-					'label'             => 'Banner',
+					'label'             => __( 'Banner', 'wdt' ),
 					'name'              => 'banner',
 					'type'              => 'image',
 					'allow_in_bindings' => 0,
@@ -233,11 +233,11 @@ function wdt_register_show_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_69999d9260cc6',
-			'title'        => 'Gallerij',
+			'title'        => __( 'Gallery', 'wdt' ),
 			'fields'       => [
 				[
 					'key'   => 'field_69999d9260509',
-					'label' => 'Gallerij',
+					'label' => __( 'Gallery', 'wdt' ),
 					'name'  => 'gallery',
 					'type'  => 'gallery',
 				],
@@ -258,11 +258,11 @@ function wdt_register_show_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_69a73268619c0',
-			'title'        => 'Ik ben aanwezig',
+			'title'        => __( 'Ik ben aanwezig', 'wdt' ),
 			'fields'       => [
 				[
 					'key'               => 'field_69a73268a1adc',
-					'label'             => 'Link voor ikbenaanwezig',
+					'label'             => __( 'Ik ben aanwezig ticket link', 'wdt' ),
 					'name'              => 'tickets_url',
 					'type'              => 'url',
 					'allow_in_bindings' => 0,
@@ -286,18 +286,18 @@ function wdt_register_show_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_69999b9dd54d5',
-			'title'        => 'Speeldata',
+			'title'        => __( 'Performance dates', 'wdt' ),
 			'fields'       => [
 				[
 					'key'          => 'field_69999b9e4fc19',
-					'label'        => 'Speeldata',
+					'label'        => __( 'Performance dates', 'wdt' ),
 					'name'         => 'dates',
 					'type'         => 'repeater',
-					'button_label' => 'Nieuwe rij',
+					'button_label' => __( 'Add Row', 'wdt' ),
 					'sub_fields'   => [
 						[
 							'key'               => 'field_69999bdf4fc1a',
-							'label'             => 'Datum',
+							'label'             => __( 'Date', 'wdt' ),
 							'name'              => 'date',
 							'type'              => 'date_time_picker',
 							'required'          => 1,
@@ -326,19 +326,19 @@ function wdt_register_show_fields(): void {
 	acf_add_local_field_group(
 		[
 			'key'          => 'group_6ae8fe436755c',
-			'title'        => 'Stukken',
+			'title'        => __( 'Plays', 'wdt' ),
 			'fields'       => [
 				[
 					'key'          => 'field_6ae8fe43ae4d2',
-					'label'        => 'Aktes',
+					'label'        => __( 'Acts', 'wdt' ),
 					'name'         => 'acts',
 					'type'         => 'repeater',
 					'layout'       => 'row',
-					'button_label' => 'Add Row',
+					'button_label' => __( 'Add Row', 'wdt' ),
 					'sub_fields'   => [
 						[
 							'key'               => 'field_6ae90036f2f21',
-							'label'             => 'Titel',
+							'label'             => __( 'Title', 'wdt' ),
 							'name'              => 'title',
 							'type'              => 'text',
 							'required'          => 1,
@@ -347,7 +347,7 @@ function wdt_register_show_fields(): void {
 						],
 						[
 							'key'               => 'field_6ae8fe8bae4d3',
-							'label'             => 'Authors',
+							'label'             => __( 'Authors', 'wdt' ),
 							'name'              => 'authors',
 							'type'              => 'taxonomy',
 							'taxonomy'          => 'author',
@@ -358,7 +358,7 @@ function wdt_register_show_fields(): void {
 						],
 						[
 							'key'               => 'field_6ae8febbae4d4',
-							'label'             => 'Beschrijving',
+							'label'             => __( 'Description', 'wdt' ),
 							'name'              => 'content',
 							'type'              => 'textarea',
 							'allow_in_bindings' => 0,

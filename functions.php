@@ -6,11 +6,13 @@
  */
 
 /**
- * Enables featured images and excerpts on pages.
+ * Loads translations and enables featured images and excerpts on pages.
  *
  * @return void
  */
 function wdt_setup(): void {
+	load_theme_textdomain( 'wdt', get_template_directory() . '/languages' );
+
 	add_theme_support( 'post-thumbnails' );
 	add_post_type_support( 'page', 'excerpt' );
 }
