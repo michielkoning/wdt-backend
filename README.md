@@ -86,7 +86,7 @@ Run `composer format` to apply automatic fixes, then review the changes and run 
 
 ## Automatic deployments to test.wdttoneel.nl
 
-**Automatic deployments are enabled.** Every push to `main` in this repository triggers [Deploy WDT to Vimexx](.github/workflows/deploy.yml). Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
+**Automatic deployments are enabled.** Pushes to `main` trigger [Deploy WDT to Vimexx](.github/workflows/deploy.yml) unless the only file changed is `README.md`. Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
@@ -137,7 +137,7 @@ Open [Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions
 - Leave the preflight checkbox checked to verify the destination, PHP syntax and REST endpoint without replacing the theme.
 - Clear the checkbox to deploy the selected revision to the test site.
 
-To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next push.
+To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that trigger the workflow still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next qualifying push.
 
 ### Recovery and backups
 
