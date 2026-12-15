@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<ruleset name="WDT">
+	<description>WordPress PHP coding standards for the WDT theme.</description>
+	<file>functions.php</file>
+	<file>functions</file>
+	<arg name="extensions" value="php"/>
+	<rule ref="WordPress-Core"/>
+</ruleset>
