@@ -196,9 +196,8 @@ msgid "Performance dates"
 msgstr "Speeldata"
 
 #: inc/content/show.php:296
-#: inc/content/show.php:337
-msgid "Add Row"
-msgstr "Nieuwe rij"
+msgid "Add performance date"
+msgstr "Speeldatum toevoegen"
 
 #: inc/content/show.php:329
 msgid "Plays"
@@ -207,6 +206,10 @@ msgstr "Stukken"
 #: inc/content/show.php:333
 msgid "Acts"
 msgstr "Aktes"
+
+#: inc/content/show.php:337
+msgid "Add act"
+msgstr "Akte toevoegen"
 
 #: inc/content/show.php:341
 msgid "Title"

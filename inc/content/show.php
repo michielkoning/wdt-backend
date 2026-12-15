@@ -293,7 +293,7 @@ function wdt_register_show_fields(): void {
 					'label'        => __( 'Performance dates', 'wdt' ),
 					'name'         => 'dates',
 					'type'         => 'repeater',
-					'button_label' => __( 'Add Row', 'wdt' ),
+					'button_label' => __( 'Add performance date', 'wdt' ),
 					'sub_fields'   => [
 						[
 							'key'               => 'field_69999bdf4fc1a',
@@ -334,7 +334,7 @@ function wdt_register_show_fields(): void {
 					'name'         => 'acts',
 					'type'         => 'repeater',
 					'layout'       => 'row',
-					'button_label' => __( 'Add Row', 'wdt' ),
+					'button_label' => __( 'Add act', 'wdt' ),
 					'sub_fields'   => [
 						[
 							'key'               => 'field_6ae90036f2f21',
