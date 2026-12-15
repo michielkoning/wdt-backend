@@ -82,9 +82,11 @@ composer check
 
 Run `composer format` to apply automatic fixes, then review the changes and run `composer check` again. Some findings require manual edits. Composer dependencies are only needed for development.
 
-## Deploy to Vimexx
+## Automatic deployments to test.wdttoneel.nl
 
-[Deploy WDT to Vimexx](.github/workflows/deploy.yml) checks PHP syntax and runs `composer check` on pushes to `main`. Automatic uploads are off until you enable them below. Manual runs also require `main` and default to a preflight check.
+**Automatic deployments are enabled.** Every push to `main` in this repository triggers [Deploy WDT to Vimexx](.github/workflows/deploy.yml). Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
+
+The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
 The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css` and `inc/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
 
@@ -113,7 +115,7 @@ Verify the fingerprint independently with Vimexx or a previously trusted connect
 
 ### 2. Configure GitHub
 
-In the **theme repository**, create a [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `production` under **Settings → Environments**. Restrict deployments to the `main` branch. Add the following environment variables and secrets. If your plan lacks environment settings, use repository-level **Settings → Secrets and variables → Actions** and protect changes to `main` and the workflow files.
+The theme repository stores the following variables and secrets under **Settings → Secrets and variables → Actions**. The workflow uses the [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `production` and runs only on `main`.
 
 | Name | Kind | Value |
 | --- | --- | --- |
@@ -121,16 +123,19 @@ In the **theme repository**, create a [GitHub environment](https://docs.github.c
 | `SSH_PORT` | Variable | Optional, defaults to `7685` |
 | `SSH_USER` | Variable | DirectAdmin SSH username |
 | `DEPLOY_PATH` | Variable | Absolute path ending in `/wp-content/themes/wdt`, without a trailing slash |
-| `WP_URL` | Variable | Public HTTPS base URL of the WordPress REST site, including any subdirectory, e.g. `https://cms.example.org` |
+| `WP_URL` | Variable | `https://test.wdttoneel.nl` |
+| `VIMEXX_AUTO_DEPLOY` | Variable | `true` enables automatic deployments on pushes to `main` |
 | `SSH_PRIVATE_KEY` | Secret | Entire contents of `~/.ssh/wdt_vimexx`, including the BEGIN and END lines |
 | `SSH_KNOWN_HOSTS` | Secret | Verified host key line from `wdt-known-hosts`, including `[HOST]:7685` |
 
-### 3. Test and enable deployment
+### Manual checks and deployments
 
-1. Merge the workflow into `main` with `VIMEXX_AUTO_DEPLOY` unset.
-2. Open **Actions → Deploy WDT to Vimexx → Run workflow**. Select `main` and leave the preflight checkbox checked. This stages the files privately, checks the destination, lints PHP on Vimexx and tests the existing shows endpoint without replacing the live theme.
-3. After preflight succeeds, rerun with the checkbox cleared for the first deployment. Verify the WordPress admin and the shows displayed by Nuxt.
-4. Set the GitHub Actions variable `VIMEXX_AUTO_DEPLOY` to `true` to deploy future pushes to `main`. Remove it to pause automatic uploads. Manual runs remain available.
+Open [Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml), choose **Run workflow** and select `main`.
+
+- Leave the preflight checkbox checked to verify the destination, PHP syntax and REST endpoint without replacing the theme.
+- Clear the checkbox to deploy the selected revision to the test site.
+
+To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next push.
 
 ### Recovery and backups
 
