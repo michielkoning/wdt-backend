@@ -80,14 +80,16 @@ The theme uses the `wdt` text domain. WordPress uses English source strings and 
 
 Translate display labels only. Keep REST routes, rewrite slugs, ACF field names and keys stable.
 
-After changing strings, run these WP-CLI commands from the theme directory.
+GitHub Actions runs WP-CLI in a temporary release directory before deployment and preflight. It extracts `languages/wdt.pot` from the theme and compiles each committed `languages/*.po` into a matching `.mo` file. The release uses these fresh files even if the copies in Git are stale. The workflow never writes back to the repository.
+
+When adding or changing English strings, update the Dutch translation source locally from the theme directory.
 
 ```sh
 wp i18n make-pot . languages/wdt.pot --domain=wdt
 wp i18n update-po languages/wdt.pot languages/nl_NL.po
 ```
 
-Review the translations in `languages/nl_NL.po`, then run `wp i18n make-mo languages`. Commit the template, translation source and compiled catalog together. Additional locales use the same filename pattern, such as `nl_BE.mo`.
+Translate new entries in `languages/nl_NL.po` and commit the edited `.po` file. Run `wp i18n make-mo languages` to preview changes in local WordPress. To add another locale, provide a matching source file such as `languages/nl_BE.po`.
 
 ## Formatting
 
@@ -110,7 +112,7 @@ Run `composer format` to apply automatic fixes, then review the changes and run 
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
-The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css`, `screenshot.png`, `inc/` and `languages/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
+The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with `functions.php`, `index.php`, `style.css`, `screenshot.png`, `inc/` and the freshly built `languages/` directory. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
 
 ### 1. Prepare Vimexx
 

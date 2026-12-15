@@ -30,12 +30,35 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up PHP and WP-CLI
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2, wp-cli
+          coverage: none
+
       - name: Validate PHP and deployment script
         run: |
           bash -n .github/scripts/deploy.sh
           find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
           composer install --no-interaction --prefer-dist --no-progress
           composer check
+
+      - name: Build release and generate translations
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/wdt"
+          git archive HEAD functions.php index.php style.css screenshot.png inc 'languages/*.po' .github/scripts/deploy.sh |
+            tar -xf - -C "$RUNNER_TEMP/wdt"
+          cd "$RUNNER_TEMP/wdt"
+          wp i18n make-pot . languages/wdt.pot --domain=wdt
+          wp i18n make-mo languages
+          test -s languages/wdt.pot
+          test -s languages/nl_NL.mo
+          for source in languages/*.po; do
+            test -s "${source%.po}.mo"
+          done
 
       - name: Send release over SSH
         if: github.event_name == 'workflow_dispatch' || vars.VIMEXX_AUTO_DEPLOY == 'true'
@@ -62,7 +85,7 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keys/known_hosts"
           unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
 
-          # Unpack only tracked release files and the deployment helper outside the web root.
+          # Unpack the prepared release outside the web root.
           remote=$(cat <<'REMOTE'
           set -eu
           umask 077
@@ -73,7 +96,7 @@ jobs:
           bash .github/scripts/deploy.sh "$@"
           REMOTE
           )
-          git archive HEAD functions.php index.php style.css screenshot.png inc languages .github/scripts/deploy.sh |
+          tar -C "$RUNNER_TEMP/wdt" -cf - . |
             ssh -T -p "$SSH_PORT" -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
               "$SSH_USER@$SSH_HOST" "set -- '$DEPLOY_PATH' '$WP_URL' '$PREFLIGHT'; $remote"
