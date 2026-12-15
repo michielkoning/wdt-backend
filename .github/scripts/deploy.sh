@@ -26,6 +26,29 @@ health() {
     php -r '$items = json_decode(stream_get_contents(STDIN)); exit(is_array($items) && (!$items || isset($items[0]->id)) ? 0 : 1);'
 }
 
+prune_backups() (
+  cd "$HOME" || return 1
+  local dir
+  local -a previous=()
+
+  # Reserve one of the five slots for this deployment's rollback copy.
+  for dir in .wdt-backup.????????; do
+    [[ $dir =~ ^\.wdt-backup\.[a-zA-Z0-9]{8}$ && $HOME/$dir != "$backup" ]] || continue
+    [[ -d $dir && ! -L $dir && -d $dir/wdt && ! -L $dir/wdt ]] || continue
+    [[ -f $dir/wdt/functions.php && -f $dir/wdt/index.php && -f $dir/wdt/style.css ]] || continue
+    grep -Eq '^Theme Name:[[:space:]]+WDT([[:space:]]|$)' "$dir/wdt/style.css" || continue
+    previous+=( "$dir" )
+  done
+
+  (( ${#previous[@]} > 4 )) || return 0
+  # The wrapper directory records when the backup was taken, not the age of its files.
+  ls -1dt -- "${previous[@]}" | tail -n +5 | while IFS= read -r dir; do
+    rm -rf -- "$dir/wdt" || return 1
+    rmdir -- "$dir" || return 1
+    echo "Removed old WDT backup: $dir"
+  done
+)
+
 if [[ $preflight == true ]]; then
   health
   echo 'Preflight passed. The live theme is unchanged.'
@@ -54,3 +77,6 @@ mv release "$live"
 health
 trap - EXIT HUP INT TERM
 echo 'Deployment and REST check passed.'
+
+# A cleanup failure must never roll back a healthy deployment.
+prune_backups || echo '::warning::Could not finish pruning old WDT backups.' >&2

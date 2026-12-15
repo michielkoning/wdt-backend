@@ -161,7 +161,7 @@ To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that
 
 ### Recovery and backups
 
-Each deployment renames the current directory to `$HOME/.wdt-backup.XXXXXXXX/wdt` and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. The Actions log prints the exact backup path. Backups stay on the server until you remove them, so monitor disk usage and prune old copies after verifying a release.
+Each deployment renames the current directory to `$HOME/.wdt-backup.XXXXXXXX/wdt` and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. The Actions log prints the exact backup path. After the REST check succeeds, the script keeps the five most recent WDT theme backups, including the one just created. It removes older copies based on the backup directory timestamps. Preflight checks and failed deployments skip cleanup. If cleanup fails, GitHub Actions reports a warning and leaves the successful deployment in place.
 
 The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the check or the release move fails, the script attempts to restore the previous directory automatically. A failed release is kept alongside the backup as `failed`. If a run is forcibly interrupted, check the live directory and backup over SSH before retrying.
 
