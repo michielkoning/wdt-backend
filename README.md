@@ -56,10 +56,11 @@ wdt/
 ├── composer.lock
 ├── functions.php
 ├── index.php
+├── screenshot.png
 └── style.css
 ```
 
-[style.css](style.css) contains the theme metadata shown in WordPress. [index.php](index.php) is intentionally empty. [functions.php](functions.php) enables featured images and page excerpts on `after_setup_theme` and loads the modules below explicitly.
+[style.css](style.css) contains the theme metadata shown in WordPress. [screenshot.png](screenshot.png) is the 1200 × 900 preview of the [Nuxt homepage](https://wdttoneel.netlify.app/) shown under Appearance → Themes. [index.php](index.php) is intentionally empty. [functions.php](functions.php) enables featured images and page excerpts on `after_setup_theme` and loads the modules below explicitly.
 
 | Module | Responsibility |
 | --- | --- |
@@ -90,7 +91,7 @@ Run `composer format` to apply automatic fixes, then review the changes and run 
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
-The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css` and `inc/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
+The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css`, `screenshot.png` and `inc/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
 
 ### 1. Prepare Vimexx
 

@@ -15,7 +15,7 @@ preflight=${3:?Missing deployment mode}
 [[ $(cd "$live" && pwd -P) == "$live" && -w ${live%/*} ]] || fail "Check the canonical theme path and parent directory permissions"
 [[ -f $live/functions.php && -f $live/index.php && -f $live/style.css ]] || fail "Missing live theme files"
 grep -Eq '^Theme Name:[[:space:]]+WDT([[:space:]]|$)' "$live/style.css"
-[[ -f index.php && -s functions.php && -s style.css && -d inc ]] || fail "Incomplete theme archive"
+[[ -f index.php && -s functions.php && -s style.css && -s screenshot.png && -d inc ]] || fail "Incomplete theme archive"
 # Use same-filesystem renames so a failed copy cannot leave a partial theme.
 php -r 'exit(PHP_VERSION_ID >= 80000 && stat(".")["dev"] === stat($argv[1])["dev"] ? 0 : 1);' "$live"
 find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -33,7 +33,7 @@ if [[ $preflight == true ]]; then
 fi
 
 mkdir release
-mv functions.php index.php style.css inc release/
+mv functions.php index.php style.css screenshot.png inc release/
 chmod -R u=rwX,go=rX release
 backup=$(mktemp -d "$HOME/.wdt-backup.XXXXXXXX")
 echo "Previous theme backup: $backup/wdt"
