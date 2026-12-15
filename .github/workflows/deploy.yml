@@ -1,0 +1,77 @@
+name: Deploy WDT to Vimexx
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      preflight:
+        description: Check hosting and REST access without replacing the theme
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wdt-vimexx-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate PHP and deployment script
+        run: |
+          bash -n .github/scripts/deploy.sh
+          find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
+          composer install --no-interaction --prefer-dist --no-progress
+          composer check
+
+      - name: Send release over SSH
+        if: github.event_name == 'workflow_dispatch' || vars.VIMEXX_AUTO_DEPLOY == 'true'
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT || '7685' }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          WP_URL: ${{ vars.WP_URL }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          PREFLIGHT: ${{ inputs.preflight || false }}
+        run: |
+          set -euo pipefail
+          [[ $SSH_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $SSH_USER =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]] || { echo "Invalid SSH_HOST or SSH_USER" >&2; exit 1; }
+          [[ $SSH_PORT =~ ^[0-9]{1,5}$ && $DEPLOY_PATH =~ ^/[a-zA-Z0-9._/-]+/wp-content/themes/wdt$ ]] || { echo "Invalid SSH_PORT or DEPLOY_PATH" >&2; exit 1; }
+          [[ $WP_URL =~ ^https://[a-zA-Z0-9.-]+(/[a-zA-Z0-9._/-]+)?$ ]] || { echo "Invalid WP_URL" >&2; exit 1; }
+          : "${SSH_PRIVATE_KEY:?Missing private key}" "${SSH_KNOWN_HOSTS:?Missing verified host key}"
+
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf -- "$keys"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$keys/id"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keys/known_hosts"
+          unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
+
+          # Unpack only tracked release files and the deployment helper outside the web root.
+          remote=$(cat <<'REMOTE'
+          set -eu
+          umask 077
+          work=$(mktemp -d "$HOME/.wdt-deploy.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          cd "$work"
+          tar -xf -
+          bash .github/scripts/deploy.sh "$@"
+          REMOTE
+          )
+          git archive HEAD functions.php index.php style.css inc .github/scripts/deploy.sh |
+            ssh -T -p "$SSH_PORT" -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
+              "$SSH_USER@$SSH_HOST" "set -- '$DEPLOY_PATH' '$WP_URL' '$PREFLIGHT'; $remote"

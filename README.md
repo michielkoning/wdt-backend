@@ -34,6 +34,11 @@ WDT follows the [classic theme directory layout](https://developer.wordpress.org
 
 ```text
 wdt/
+├── .github/
+│   ├── scripts/
+│   │   └── deploy.sh
+│   └── workflows/
+│       └── deploy.yml
 ├── inc/
 │   ├── content/
 │   │   ├── activity.php
@@ -76,6 +81,64 @@ composer check
 ```
 
 Run `composer format` to apply automatic fixes, then review the changes and run `composer check` again. Some findings require manual edits. Composer dependencies are only needed for development.
+
+## Deploy to Vimexx
+
+[Deploy WDT to Vimexx](.github/workflows/deploy.yml) checks PHP syntax and runs `composer check` on pushes to `main`. Automatic uploads are off until you enable them below. Manual runs also require `main` and default to a preflight check.
+
+The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with the tracked `functions.php`, `index.php`, `style.css` and `inc/` from the selected commit. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
+
+### 1. Prepare Vimexx
+
+- Start with an existing, active WDT theme and ACF PRO. Back up the current theme before the first run.
+- [Enable SSH in DirectAdmin](https://www.vimexx.nl/help/ssh-toegang-inschakelen) under **Advanced Features → SSH Keys**. Use the server hostname from Vimexx and port `7685` unless your account specifies another port.
+- The server needs Bash, tar, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
+- Connect with `ssh -p 7685 USER@HOST`. Run `pwd -P` inside the live `wp-content/themes/wdt` directory to get its absolute path. Use the real directory, not a symlink.
+- Generate a dedicated key locally. Choose an unused filename and leave the passphrase empty for non-interactive use.
+
+```sh
+ssh-keygen -t ed25519 -C "wdt-github-actions" -f ~/.ssh/wdt_vimexx
+```
+
+[Import the public key](https://www.vimexx.nl/help/ssh-key-toevoegen-aan-je-hostingpakket) from `~/.ssh/wdt_vimexx.pub` into DirectAdmin. Test it with `ssh -o IdentitiesOnly=yes -i ~/.ssh/wdt_vimexx -p 7685 USER@HOST`. Never commit the private key.
+
+To pin the server identity, replace `HOST` with that same server hostname and run locally:
+
+```sh
+ssh-keyscan -p 7685 -t ed25519 HOST > wdt-known-hosts
+ssh-keygen -lf wdt-known-hosts
+```
+
+Verify the fingerprint independently with Vimexx or a previously trusted connection before using the file. A key scan alone does not authenticate the server. If the server uses another host key type, scan that type instead.
+
+### 2. Configure GitHub
+
+In the **theme repository**, create a [GitHub environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `production` under **Settings → Environments**. Restrict deployments to the `main` branch. Add the following environment variables and secrets. If your plan lacks environment settings, use repository-level **Settings → Secrets and variables → Actions** and protect changes to `main` and the workflow files.
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `SSH_HOST` | Variable | Vimexx server hostname without protocol or port |
+| `SSH_PORT` | Variable | Optional, defaults to `7685` |
+| `SSH_USER` | Variable | DirectAdmin SSH username |
+| `DEPLOY_PATH` | Variable | Absolute path ending in `/wp-content/themes/wdt`, without a trailing slash |
+| `WP_URL` | Variable | Public HTTPS base URL of the WordPress REST site, including any subdirectory, e.g. `https://cms.example.org` |
+| `SSH_PRIVATE_KEY` | Secret | Entire contents of `~/.ssh/wdt_vimexx`, including the BEGIN and END lines |
+| `SSH_KNOWN_HOSTS` | Secret | Verified host key line from `wdt-known-hosts`, including `[HOST]:7685` |
+
+### 3. Test and enable deployment
+
+1. Merge the workflow into `main` with `VIMEXX_AUTO_DEPLOY` unset.
+2. Open **Actions → Deploy WDT to Vimexx → Run workflow**. Select `main` and leave the preflight checkbox checked. This stages the files privately, checks the destination, lints PHP on Vimexx and tests the existing shows endpoint without replacing the live theme.
+3. After preflight succeeds, rerun with the checkbox cleared for the first deployment. Verify the WordPress admin and the shows displayed by Nuxt.
+4. Set the GitHub Actions variable `VIMEXX_AUTO_DEPLOY` to `true` to deploy future pushes to `main`. Remove it to pause automatic uploads. Manual runs remain available.
+
+### Recovery and backups
+
+Each deployment renames the current directory to `$HOME/.wdt-backup.XXXXXXXX/wdt` and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. The Actions log prints the exact backup path. Backups stay on the server until you remove them, so monitor disk usage and prune old copies after verifying a release.
+
+The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the check or the release move fails, the script attempts to restore the previous directory automatically. A failed release is kept alongside the backup as `failed`. If a run is forcibly interrupted, check the live directory and backup over SSH before retrying.
+
+For a later rollback, revert the offending commit on `main` and deploy again. If the theme path is missing, restore the logged backup to `DEPLOY_PATH` first.
 
 ## Maintenance
 
