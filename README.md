@@ -49,9 +49,7 @@ wdt/
 │   ├── editor.php
 │   └── images.php
 ├── languages/
-│   ├── nl_NL.mo
-│   ├── nl_NL.po
-│   └── wdt.pot
+│   └── nl_NL.po
 ├── .editorconfig
 ├── .gitignore
 ├── .phpcs.xml.dist
@@ -80,7 +78,7 @@ The theme uses the `wdt` text domain. WordPress uses English source strings and 
 
 Translate display labels only. Keep REST routes, rewrite slugs, ACF field names and keys stable.
 
-GitHub Actions runs WP-CLI in a temporary release directory before deployment and preflight. It extracts `languages/wdt.pot` from the theme and compiles each committed `languages/*.po` into a matching `.mo` file. The release uses these fresh files even if the copies in Git are stale. The workflow never writes back to the repository.
+GitHub Actions runs WP-CLI in a temporary release directory before deployment and preflight. It extracts `languages/wdt.pot` from the theme and compiles each committed `languages/*.po` into a matching `.mo` file. Git tracks the `.po` sources and ignores generated `.pot` and `.mo` files. After a fresh checkout, run `wp i18n make-mo languages` to enable translations in local WordPress.
 
 When adding or changing English strings, update the Dutch translation source locally from the theme directory.
 
