@@ -1,12 +1,23 @@
 <?php
+/**
+ * WDT headless theme setup and module loading.
+ *
+ * @package WDT
+ */
 
-// Plugin notices.
-require get_template_directory() . '/functions/acf-notice.php';
+/**
+ * Enables featured images and excerpts on pages.
+ *
+ * @return void
+ */
+function wdt_setup(): void {
+	add_theme_support( 'post-thumbnails' );
+	add_post_type_support( 'page', 'excerpt' );
+}
+add_action( 'after_setup_theme', 'wdt_setup' );
 
-// Content types and their fields.
-require get_template_directory() . '/functions/activity.php';
-require get_template_directory() . '/functions/show.php';
-
-// Editor and media.
-require get_template_directory() . '/functions/editor.php';
-require get_template_directory() . '/functions/images.php';
+require_once get_parent_theme_file_path( 'inc/acf-notice.php' );
+require_once get_parent_theme_file_path( 'inc/content/activity.php' );
+require_once get_parent_theme_file_path( 'inc/content/show.php' );
+require_once get_parent_theme_file_path( 'inc/editor.php' );
+require_once get_parent_theme_file_path( 'inc/images.php' );

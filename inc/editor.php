@@ -1,7 +1,5 @@
 <?php
 
-add_filter( 'allowed_block_types_all', 'wdt_allowed_block_types_all_users', 10, 2 );
-
 /**
  * Sets the same list of allowed blocks for all users and editor contexts.
  *
@@ -10,7 +8,7 @@ add_filter( 'allowed_block_types_all', 'wdt_allowed_block_types_all_users', 10, 
  * @return string[] Block type names allowed by the theme.
  */
 function wdt_allowed_block_types_all_users( bool|array $allowed_blocks, WP_Block_Editor_Context $block_editor_context ): array {
-	return array(
+	return [
 		'core/paragraph',
 		'core/heading',
 		'core/image',
@@ -23,6 +21,6 @@ function wdt_allowed_block_types_all_users( bool|array $allowed_blocks, WP_Block
 		'core/verse',
 		'core/gallery',
 		'core/image',
-	);
+	];
 }
-add_post_type_support( 'page', 'excerpt' );
+add_filter( 'allowed_block_types_all', 'wdt_allowed_block_types_all_users', 10, 2 );

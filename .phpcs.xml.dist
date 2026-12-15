@@ -2,7 +2,10 @@
 <ruleset name="WDT">
 	<description>WordPress PHP coding standards for the WDT theme.</description>
 	<file>functions.php</file>
-	<file>functions</file>
+	<file>inc</file>
 	<arg name="extensions" value="php"/>
-	<rule ref="WordPress-Core"/>
+	<rule ref="WordPress-Core">
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+	</rule>
+	<rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
 </ruleset>

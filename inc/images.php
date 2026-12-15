@@ -1,7 +1,5 @@
 <?php
 
-add_theme_support( 'post-thumbnails' );
-
 /**
  * Requests AVIF output when WordPress processes HEIC and JPEG images.
  *
