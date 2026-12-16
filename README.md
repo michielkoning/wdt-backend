@@ -4,6 +4,7 @@
 [![Latest GitHub release including prereleases](https://img.shields.io/github/v/release/michielkoning/wdt-backend?include_prereleases&sort=semver)](https://github.com/michielkoning/wdt-backend/releases)
 [![Minimum WordPress version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmichielkoning%2Fwdt-backend%2Fmain%2Fstyle.css&search=%28%3Fm%29%5ERequires%20at%20least%3A%5B%20%5Ct%5D%2A%28%5B0-9.%5D%2B%29&replace=%241%2B&label=WordPress&color=21759B&logo=wordpress&logoColor=white)](#setup-and-verification)
 [![Minimum PHP version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmichielkoning%2Fwdt-backend%2Fmain%2Fstyle.css&search=%28%3Fm%29%5ERequires%20PHP%3A%5B%20%5Ct%5D%2A%28%5B0-9.%5D%2B%29&replace=%241%2B&label=PHP&color=777BB4&logo=php&logoColor=white)](#setup-and-verification)
+[![ACF PRO required](https://img.shields.io/badge/ACF%20PRO-required-0074A2)](#setup-and-verification)
 
 WDT uses WordPress as a headless CMS. Editors manage content in WordPress, and the separate Nuxt frontend fetches it through the WordPress REST API and renders the public site.
 
