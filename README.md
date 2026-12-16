@@ -2,6 +2,8 @@
 
 [![Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml/badge.svg?branch=main&event=push)](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml)
 [![Latest GitHub release including prereleases](https://img.shields.io/github/v/release/michielkoning/wdt-backend?include_prereleases&sort=semver)](https://github.com/michielkoning/wdt-backend/releases)
+[![Requires WordPress 6.2 or later](https://img.shields.io/badge/WordPress-6.2%2B-21759B?logo=wordpress&logoColor=white)](#setup-and-verification)
+[![Requires PHP 8.0 or later](https://img.shields.io/badge/PHP-8.0%2B-777BB4?logo=php&logoColor=white)](#setup-and-verification)
 
 WDT uses WordPress as a headless CMS. Editors manage content in WordPress, and the separate Nuxt frontend fetches it through the WordPress REST API and renders the public site.
 
@@ -15,7 +17,7 @@ Keep WDT active while the Nuxt frontend depends on these registrations. Switchin
 
 ## Setup and verification
 
-The theme requires PHP 8.0 or later for native union types.
+The theme requires WordPress 6.2 or later and PHP 8.0 or later. It uses native PHP union types.
 
 1. Install and activate Advanced Custom Fields PRO for the repeater fields.
 2. Activate the WDT theme in WordPress.
