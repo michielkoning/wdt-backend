@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Warns users who can activate plugins when ACF PRO is missing or inactive.
  *

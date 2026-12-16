@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Requests AVIF output when WordPress processes HEIC and JPEG images.
  *

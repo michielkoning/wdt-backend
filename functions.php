@@ -5,6 +5,10 @@
  * @package WDT
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Loads translations and enables featured images and excerpts on pages.
  *

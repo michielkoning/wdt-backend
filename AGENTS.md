@@ -1,0 +1,46 @@
+# WDT WordPress theme
+
+## Architecture
+
+- This classic theme provides the WordPress backend for WDT Toneel. Editors manage content in WordPress. A separate Nuxt application renders the public site from the REST API. Keep `index.php` empty and public layouts and styles in Nuxt.
+- WDT intentionally owns its custom post types, taxonomies, ACF fields and REST filters. Keep them together in the theme. Switching themes disables these registrations.
+- Keep shared setup in `wdt_setup()` on `after_setup_theme`. Load each module explicitly in `functions.php` with `require_once get_parent_theme_file_path( 'inc/…' )`. Avoid wildcard imports.
+- Keep show registration, director and author taxonomies, show fields, première dates and admin sorting in `inc/content/show.php`. Keep activity fields and REST date filters in `inc/content/activity.php`. Use `inc/editor.php`, `inc/images.php` and `inc/acf-notice.php` for their respective hooks.
+
+## PHP and WordPress
+
+- Guard `functions.php` and every PHP module under `inc/` with an `ABSPATH` check before registering hooks or running setup. Exit immediately when WordPress has not loaded.
+- Support PHP 8.0 and WordPress 6.2 as declared in `style.css`. Follow `.editorconfig` and `.phpcs.xml.dist`. Use WordPress-Core formatting with tabs, single-quoted strings where practical and short `[]` arrays.
+- Use named, `wdt_`-prefixed callbacks. Give functions native parameter and return types that cover the values WordPress and ACF pass. Document parameters, return values and important behavior in PHPDoc. Register hooks beside their callbacks and preserve priorities and accepted argument counts.
+- Inline label arrays in post type and taxonomy registrations. Omit redundant defaults, but preserve explicit settings that affect behavior, including REST visibility and block binding restrictions.
+- Register field groups on `acf/include_fields` and guard calls to `acf_add_local_field_group()`. ACF PRO provides the repeaters. Keep the missing-plugin notice limited to users who can activate plugins.
+- Validate request data, check capabilities for privileged actions and escape output for its HTML context.
+
+## REST compatibility
+
+- Preserve the `shows`, `directors` and `authors` collections under `/wp-json/wp/v2/`. Keep ACF keys, names, return formats and response shapes stable. Coordinate contract changes with the Zod schemas in the Nuxt repository’s `server/schemas/` directory.
+- The earliest performance determines `premiere_date`. Removing the last date clears that metadata. Keep undated shows in sorted results.
+- For posts and activities, a single `date_after` or `date_before` bound is exclusive. With both bounds, the range is inclusive.
+
+## Translations
+
+Use English source strings and the literal `wdt` text domain. Translate display labels, including ACF buttons, and keep identifiers and rewrite slugs stable. Use specific actions such as “Speeldatum toevoegen” and “Akte toevoegen”.
+
+When strings change, run these commands from the theme root and review the Dutch translations before compiling.
+
+```sh
+wp i18n make-pot . languages/wdt.pot --domain=wdt
+wp i18n update-po languages/wdt.pot languages/nl_NL.po
+# Edit languages/nl_NL.po, then compile for local WordPress.
+wp i18n make-mo languages
+```
+
+Commit the `.po` sources. GitHub Actions regenerates the ignored `.pot` and `.mo` files for each release.
+
+## Checks and deployment
+
+- Run `composer install` using the lockfile. Run `php -l` on changed PHP files and `composer check` for coding standards. Use `composer format` for automatic fixes and review the diff.
+- For content changes, check the affected editor fields and REST responses. Start with [local shows](http://wdt.local/wp-json/wp/v2/shows/?acf_format=standard). Check both `nl_NL` and `en_US` when changing translations.
+- Pushes to `main` trigger [the deployment workflow](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. With `VIMEXX_AUTO_DEPLOY=true`, the target is `test.wdttoneel.nl`, despite the GitHub environment name `production`. Confirm the configured destination before deploying.
+- When adding runtime files, update both the workflow archive and [the deployment script](.github/scripts/deploy.sh). The release replaces the entire theme directory. Keep credentials and development dependencies out of it.
+- Run `bash -n .github/scripts/deploy.sh` after shell changes. Use manual preflight to check the destination without replacing the theme. Preserve rollback on health-check failure and prune to five timestamped backups only after success. See [README.md](README.md) for deployment and recovery steps.

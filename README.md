@@ -106,7 +106,7 @@ Run `composer format` to apply automatic fixes, then review the changes and run 
 
 ## Automatic deployments to test.wdttoneel.nl
 
-**Automatic deployments are enabled.** Pushes to `main` trigger [Deploy WDT to Vimexx](.github/workflows/deploy.yml) unless the only file changed is `README.md`. Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
+**Automatic deployments are enabled.** Pushes to `main` trigger [Deploy WDT to Vimexx](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
