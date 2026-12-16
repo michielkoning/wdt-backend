@@ -27,13 +27,14 @@ health() {
 }
 
 prune_backups() (
-  cd "$HOME" || return 1
-  local dir
+  cd "$backup_root" || return 1
+  local LC_ALL=C dir
   local -a previous=()
 
-  # Reserve one of the five slots for this deployment's rollback copy.
-  for dir in .wdt-backup.????????; do
-    [[ $dir =~ ^\.wdt-backup\.[a-zA-Z0-9]{8}$ && $HOME/$dir != "$backup" ]] || continue
+  # UTC names sort oldest first. Always reserve a slot for this deployment.
+  for dir in ????-??-??_??-??-??Z; do
+    [[ $dir =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}Z$ ]] || continue
+    [[ $backup_root/$dir != "$backup" ]] || continue
     [[ -d $dir && ! -L $dir && -d $dir/wdt && ! -L $dir/wdt ]] || continue
     [[ -f $dir/wdt/functions.php && -f $dir/wdt/index.php && -f $dir/wdt/style.css ]] || continue
     grep -Eq '^Theme Name:[[:space:]]+WDT([[:space:]]|$)' "$dir/wdt/style.css" || continue
@@ -41,8 +42,7 @@ prune_backups() (
   done
 
   (( ${#previous[@]} > 4 )) || return 0
-  # The wrapper directory records when the backup was taken, not the age of its files.
-  ls -1dt -- "${previous[@]}" | tail -n +5 | while IFS= read -r dir; do
+  for dir in "${previous[@]:0:${#previous[@]}-4}"; do
     rm -rf -- "$dir/wdt" || return 1
     rmdir -- "$dir" || return 1
     echo "Removed old WDT backup: $dir"
@@ -58,7 +58,12 @@ fi
 mkdir release
 mv functions.php index.php style.css screenshot.png inc languages release/
 chmod -R u=rwX,go=rX release
-backup=$(mktemp -d "$HOME/.wdt-backup.XXXXXXXX")
+backup_root="$HOME/wdt-backups"
+[[ ! -L $backup_root ]] || fail "Backup directory cannot be a symlink"
+mkdir -p -m 700 "$backup_root"
+backup="$backup_root/$(date -u +%Y-%m-%d_%H-%M-%SZ)"
+# Fail before touching the live theme if the timestamp is already in use.
+mkdir -m 700 "$backup"
 echo "Previous theme backup: $backup/wdt"
 
 rollback() {

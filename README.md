@@ -161,9 +161,11 @@ To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that
 
 ### Recovery and backups
 
-Each deployment renames the current directory to `$HOME/.wdt-backup.XXXXXXXX/wdt` and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. The Actions log prints the exact backup path. After the REST check succeeds, the script keeps the five most recent WDT theme backups, including the one just created. It removes older copies based on the backup directory timestamps. Preflight checks and failed deployments skip cleanup. If cleanup fails, GitHub Actions reports a warning and leaves the successful deployment in place.
+Vimexx stores theme backups outside the web root in `$HOME/wdt-backups/`. Each folder name records the backup time in UTC, for example `2026-12-15_21-19-15Z/wdt/`. The Actions log prints the full path.
 
-The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the check or the release move fails, the script attempts to restore the previous directory automatically. A failed release is kept alongside the backup as `failed`. If a run is forcibly interrupted, check the live directory and backup over SSH before retrying.
+Each deployment moves the current theme into its timestamped folder and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. After the REST check succeeds, the script keeps the five most recent WDT theme backups, including the one just created. It removes older copies by sorting the UTC folder names. Preflight checks and failed deployments skip cleanup. If cleanup fails, GitHub Actions reports a warning and leaves the successful deployment in place.
+
+The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the check or the release move fails, the script attempts to restore the previous directory automatically. After a rollback, the failed release remains in the timestamped folder as `failed/` and does not count toward the five backups. If a run is forcibly interrupted, check the live directory and backup over SSH before retrying.
 
 For a later rollback, revert the offending commit on `main` and deploy again. If the theme path is missing, restore the logged backup to `DEPLOY_PATH` first.
 
