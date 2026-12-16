@@ -1,6 +1,7 @@
 # WDT WordPress theme
 
 [![Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml/badge.svg?branch=main&event=push)](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml)
+[![Latest GitHub release including prereleases](https://img.shields.io/github/v/release/michielkoning/wdt-backend?include_prereleases&sort=semver)](https://github.com/michielkoning/wdt-backend/releases)
 
 WDT uses WordPress as a headless CMS. Editors manage content in WordPress, and the separate Nuxt frontend fetches it through the WordPress REST API and renders the public site.
 
