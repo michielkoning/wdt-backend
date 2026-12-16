@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Executed on Vimexx inside a private staging directory.
 set -euo pipefail
+umask 077
+source "$(dirname "${BASH_SOURCE[0]}")/backups.sh"
 
 fail() {
   echo "$1" >&2
@@ -26,28 +28,11 @@ health() {
     php -r '$items = json_decode(stream_get_contents(STDIN)); exit(is_array($items) && (!$items || isset($items[0]->id)) ? 0 : 1);'
 }
 
-prune_backups() (
-  cd "$backup_root" || return 1
-  local LC_ALL=C dir
-  local -a previous=()
-
-  # UTC names sort oldest first. Always reserve a slot for this deployment.
-  for dir in ????-??-??_??-??-??Z; do
-    [[ $dir =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}Z$ ]] || continue
-    [[ $backup_root/$dir != "$backup" ]] || continue
-    [[ -d $dir && ! -L $dir && -d $dir/wdt && ! -L $dir/wdt ]] || continue
-    [[ -f $dir/wdt/functions.php && -f $dir/wdt/index.php && -f $dir/wdt/style.css ]] || continue
-    grep -Eq '^Theme Name:[[:space:]]+WDT([[:space:]]|$)' "$dir/wdt/style.css" || continue
-    previous+=( "$dir" )
-  done
-
-  (( ${#previous[@]} > 4 )) || return 0
-  for dir in "${previous[@]:0:${#previous[@]}-4}"; do
-    rm -rf -- "$dir/wdt" || return 1
-    rmdir -- "$dir" || return 1
-    echo "Removed old WDT backup: $dir"
-  done
-)
+stamp=$(date -u +%Y-%m-%d_%H-%M-%SZ)
+filename=$(backup_filename "$live" "$stamp") || fail "Invalid WDT theme version or backup timestamp"
+for tool in tar gzip diff ln; do
+  command -v "$tool" >/dev/null || fail "Missing backup tool: $tool"
+done
 
 if [[ $preflight == true ]]; then
   health
@@ -61,10 +46,12 @@ chmod -R u=rwX,go=rX release
 backup_root="$HOME/wdt-backups"
 [[ ! -L $backup_root ]] || fail "Backup directory cannot be a symlink"
 mkdir -p -m 700 "$backup_root"
-backup="$backup_root/$(date -u +%Y-%m-%d_%H-%M-%SZ)"
+backup="$backup_root/$stamp"
+archive="$backup_root/$filename"
+[[ ! -e $archive && ! -L $archive ]] || fail "Backup archive already exists"
 # Fail before touching the live theme if the timestamp is already in use.
 mkdir -m 700 "$backup"
-echo "Previous theme backup: $backup/wdt"
+echo "Temporary rollback copy: $backup/wdt"
 
 rollback() {
   if [[ -d $backup/wdt ]]; then
@@ -83,5 +70,12 @@ health
 trap - EXIT HUP INT TERM
 echo 'Deployment and REST check passed.'
 
-# A cleanup failure must never roll back a healthy deployment.
-prune_backups || echo '::warning::Could not finish pruning old WDT backups.' >&2
+# Never discard the rollback copy or prune older backups if verification fails.
+if archive_backup "$backup" "$archive"; then
+  rm -rf -- "$backup/wdt" && rmdir -- "$backup" ||
+    echo "::warning::Could not remove temporary backup: $backup" >&2
+  prune_backups "$backup_root" "$filename" ||
+    echo '::warning::Could not finish pruning old WDT backups.' >&2
+else
+  echo "::warning::Archive verification failed. Preserved original at $backup/wdt" >&2
+fi

@@ -39,8 +39,11 @@ Commit the `.po` sources. GitHub Actions regenerates the ignored `.pot` and `.mo
 
 ## Checks and deployment
 
+- Use descriptive commit subjects for the generated changelog. Theme changes default to a patch bump. Use `feat:` for a minor bump and `!:` after the type or a `BREAKING CHANGE:` footer for a major bump. The build stamps the release copy of `style.css`. Keep the paths in `.github/scripts/version.py` aligned with the release files.
+
 - Run `composer install` using the lockfile. Run `php -l` on changed PHP files and `composer check` for coding standards. Use `composer format` for automatic fixes and review the diff.
 - For content changes, check the affected editor fields and REST responses. Start with [local shows](http://wdt.local/wp-json/wp/v2/shows/?acf_format=standard). Check both `nl_NL` and `en_US` when changing translations.
 - Pushes to `main` trigger [the deployment workflow](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. With `VIMEXX_AUTO_DEPLOY=true`, the target is `test.wdttoneel.nl`, despite the GitHub environment name `production`. Confirm the configured destination before deploying.
 - When adding runtime files, update both the workflow archive and [the deployment script](.github/scripts/deploy.sh). The release replaces the entire theme directory. Keep credentials and development dependencies out of it.
-- Run `bash -n .github/scripts/deploy.sh` after shell changes. Use manual preflight to check the destination without replacing the theme. Preserve rollback on health-check failure and prune to five timestamped backups only after success. See [README.md](README.md) for deployment and recovery steps.
+- Publish GitHub releases only after successful deployments. Match the tag and installable ZIP to the staged version, starting at `v0.0.1`. Keep versions below 1.0.0 marked as prereleases.
+- Run `bash -n .github/scripts/deploy.sh`, `bash -n .github/scripts/backups.sh` and `python3 -B -m unittest discover -s .github/scripts` after deployment changes. Use manual preflight to check the destination without replacing the theme. Preserve rollback on health-check failure and verify each compressed backup against the outgoing theme before removing its directory. Name archives with the outgoing version and UTC timestamp. Retain the five newest by timestamp. See [README.md](README.md) for deployment and recovery steps.

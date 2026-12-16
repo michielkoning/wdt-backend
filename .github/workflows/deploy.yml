@@ -26,10 +26,13 @@ jobs:
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 10
+    outputs:
+      published_theme: ${{ steps.transfer.outputs.deployed }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up PHP and WP-CLI
         uses: shivammathur/setup-php@v2
@@ -41,6 +44,8 @@ jobs:
       - name: Validate PHP and deployment script
         run: |
           bash -n .github/scripts/deploy.sh
+          bash -n .github/scripts/backups.sh
+          python3 -B -m unittest discover -s .github/scripts
           find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
           composer install --no-interaction --prefer-dist --no-progress
           composer check
@@ -50,8 +55,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/wdt"
-          git archive HEAD functions.php index.php style.css screenshot.png inc 'languages/*.po' .github/scripts/deploy.sh |
+          git archive HEAD functions.php index.php style.css screenshot.png inc 'languages/*.po' .github/scripts/deploy.sh .github/scripts/backups.sh |
             tar -xf - -C "$RUNNER_TEMP/wdt"
+          python3 .github/scripts/version.py "$RUNNER_TEMP/wdt" "$RUNNER_TEMP/CHANGELOG.md" | tee -a "$GITHUB_STEP_SUMMARY"
           cd "$RUNNER_TEMP/wdt"
           wp i18n make-pot . languages/wdt.pot --domain=wdt
           wp i18n make-mo languages
@@ -61,7 +67,22 @@ jobs:
             test -s "${source%.po}.mo"
           done
 
+          version=$(sed -n 's/^Version: //p' style.css)
+          cd "$RUNNER_TEMP"
+          zip -qr "wdt-$version.zip" wdt -x 'wdt/.github/*'
+          unzip -tq "wdt-$version.zip"
+
+      - name: Save versioned ZIP and changelog
+        uses: actions/upload-artifact@v7
+        with:
+          name: wdt-release
+          path: |
+            ${{ runner.temp }}/CHANGELOG.md
+            ${{ runner.temp }}/wdt-*.zip
+          if-no-files-found: error
+
       - name: Send release over SSH
+        id: transfer
         if: github.event_name == 'workflow_dispatch' || vars.VIMEXX_AUTO_DEPLOY == 'true'
         env:
           SSH_HOST: ${{ vars.SSH_HOST }}
@@ -101,3 +122,46 @@ jobs:
             ssh -T -p "$SSH_PORT" -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
               "$SSH_USER@$SSH_HOST" "set -- '$DEPLOY_PATH' '$WP_URL' '$PREFLIGHT'; $remote"
+          if [[ $PREFLIGHT == false ]]; then
+            echo "deployed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: deploy
+    if: needs.deploy.outputs.published_theme == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wdt-release
+
+      - name: Publish the deployed version on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(wdt-*.zip)
+          [[ ${#files[@]} == 1 && -s ${files[0]} ]]
+          version=$(unzip -p "${files[0]}" wdt/style.css | sed -n 's/^Version: //p')
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && ${files[0]} == "wdt-$version.zip" ]]
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Keeping existing release $tag."
+            exit 0
+          fi
+          # Refuse to attach a new release to a pre-existing, unrelated tag.
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::Tag $tag already exists without a release. Check its target."
+            exit 1
+          fi
+          flags=()
+          if [[ $version == 0.* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$tag" "${files[0]}" CHANGELOG.md \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WDT $tag" \
+            --notes-file CHANGELOG.md "${flags[@]}"

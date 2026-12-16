@@ -38,7 +38,11 @@ WDT follows the [classic theme directory layout](https://developer.wordpress.org
 wdt/
 ├── .github/
 │   ├── scripts/
-│   │   └── deploy.sh
+│   │   ├── backups.sh
+│   │   ├── deploy.sh
+│   │   ├── test_backups.py
+│   │   ├── test_version.py
+│   │   └── version.py
 │   └── workflows/
 │       └── deploy.yml
 ├── inc/
@@ -104,6 +108,35 @@ composer check
 
 Run `composer format` to apply automatic fixes, then review the changes and run `composer check` again. Some findings require manual edits. Composer dependencies are only needed for development.
 
+## Theme versions and changelog
+
+Each [GitHub Actions run](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml) shows the current theme version and latest change in its summary. Download the `wdt-release` artifact for the installable ZIP and full generated `CHANGELOG.md`.
+
+[The version script](.github/scripts/version.py) starts at `0.0.1` for the first commit introducing the script on `main`. This is the initial development version. The script follows first-parent history. Each subsequent commit that changes `functions.php`, `index.php`, `style.css`, `screenshot.png`, `inc/` or `languages/*.po` advances the version once. A merge counts as one change, so use a descriptive merge or squash title.
+
+| Commit message | Version change |
+| --- | --- |
+| `feat: Add rehearsal dates` or `feat(shows): Add a venue` | Minor |
+| `feat!: Rename the shows endpoint` or a `BREAKING CHANGE:` footer | Major |
+| `fix: Preserve undated shows` or any other theme change | Patch |
+
+Documentation and tooling changes leave the version unchanged. Rerunning the same commit produces the same version. The build updates the staged `style.css` before generating translations. The source header stays at the development baseline. The workflow never commits back to the branch.
+
+After a successful deployment and REST check, a separate job with repository write access creates a [GitHub Release](https://github.com/michielkoning/wdt-backend/releases) tagged at the deployed commit. The first release is `v0.0.1`. Versions below `1.0.0` are marked as prereleases. Install the attached ZIP (for example, `wdt-0.0.1.zip`) to get the stamped header and compiled translations. The release includes `CHANGELOG.md` as both notes and a download.
+
+Preflight checks, skipped transfers and failed deployments never publish releases. Reruns leave existing releases untouched. If a tag exists without a release, publication stops for inspection. A publication failure leaves the healthy deployment in place. Retry the failed job after resolving the error.
+
+The build requires exactly one `Version:` header in `style.css`. Both its value and the generated version must follow [Semantic Versioning 2.0.0](https://semver.org/). Invalid values such as `v1.2.3`, `1.2` or `1.02.3` stop the build before deployment. Run `python3 -B -m unittest discover -s .github/scripts` to test the guard locally.
+
+To preview the version and changelog locally, use a checkout with full history and Python 3.
+
+```sh
+preview=$(mktemp -d)
+git show HEAD:style.css > "$preview/style.css"
+python3 .github/scripts/version.py "$preview" "$preview/CHANGELOG.md"
+cat "$preview/CHANGELOG.md"
+```
+
 ## Automatic deployments to test.wdttoneel.nl
 
 **Automatic deployments are enabled.** Pushes to `main` trigger [Deploy WDT to Vimexx](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
@@ -116,7 +149,7 @@ The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt
 
 - Start with an existing, active WDT theme and ACF PRO. Back up the current theme before the first run.
 - [Enable SSH in DirectAdmin](https://www.vimexx.nl/help/ssh-toegang-inschakelen) under **Advanced Features → SSH Keys**. Use the server hostname from Vimexx and port `7685` unless your account specifies another port.
-- The server needs Bash, tar, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
+- The server needs Bash, tar, gzip, diff, ln, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
 - Connect with `ssh -p 7685 USER@HOST`. Run `pwd -P` inside the live `wp-content/themes/wdt` directory to get its absolute path. Use the real directory, not a symlink.
 - Generate a dedicated key locally. Choose an unused filename and leave the passphrase empty for non-interactive use.
 
@@ -161,13 +194,23 @@ To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that
 
 ### Recovery and backups
 
-Vimexx stores theme backups outside the web root in `$HOME/wdt-backups/`. Each folder name records the backup time in UTC, for example `2026-12-15_21-19-15Z/wdt/`. The Actions log prints the full path.
+Vimexx stores private archives outside the web root in `$HOME/wdt-backups/`. The filename records the **outgoing** theme version from its own `style.css` and the backup time in UTC. The five backups migrated from timestamped folders retain their original times and legacy version `1.0.0`. The first deployment of `0.0.1` also backs up the outgoing `1.0.0` theme.
 
-Each deployment moves the current theme into its timestamped folder and moves the staged release into place. The two renames leave a brief interval when the theme path is absent. After the REST check succeeds, the script keeps the five most recent WDT theme backups, including the one just created. It removes older copies by sorting the UTC folder names. Preflight checks and failed deployments skip cleanup. If cleanup fails, GitHub Actions reports a warning and leaves the successful deployment in place.
+Each deployment moves the current theme to a temporary timestamped folder and moves the staged release into place. The two renames briefly leave the theme path absent. The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the move or check fails, the script attempts to restore the previous directory automatically. A rejected release may remain under `failed/` for inspection.
 
-The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the check or the release move fails, the script attempts to restore the previous directory automatically. After a rollback, the failed release remains in the timestamped folder as `failed/` and does not count toward the five backups. If a run is forcibly interrupted, check the live directory and backup over SSH before retrying.
+After a successful check, [the backup helper](.github/scripts/backups.sh) compresses the previous theme, tests gzip integrity and compares the extracted files with the original. Only then does the script remove the temporary copy and keep the latest five archives by timestamp across versions. If verification fails, the original directory stays available, the workflow reports a warning and pruning is skipped. Preflight checks and failed deployments also skip pruning.
 
-For a later rollback, revert the offending commit on `main` and deploy again. If the theme path is missing, restore the logged backup to `DEPLOY_PATH` first.
+For a later rollback, revert the offending commit on `main` and deploy again. If interrupted, inspect the live path and logged backup first. To inspect an archive over SSH, substitute an existing filename below.
+
+```sh
+archive="$HOME/wdt-backups/wdt-1.0.0_2026-12-16_04-53-47Z.tar.gz"
+restore_dir=$(mktemp -d "$HOME/.wdt-restore.XXXXXXXX") &&
+  gzip -t "$archive" &&
+  tar -xzf "$archive" -C "$restore_dir" &&
+  grep '^Version:' "$restore_dir/wdt/style.css"
+```
+
+If the live theme directory is missing, verify the extracted version and move `$restore_dir/wdt` to the configured absolute `DEPLOY_PATH` before retrying deployment.
 
 ## Maintenance
 

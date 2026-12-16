@@ -1,7 +1,7 @@
 # This file is distributed under the same license as the WDT theme.
 msgid ""
 msgstr ""
-"Project-Id-Version: WDT 1.0.0\n"
+"Project-Id-Version: WDT 0.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/wdt\n"
 "Language: nl_NL\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"

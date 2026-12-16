@@ -2,7 +2,7 @@
 Theme Name: WDT
 Theme URI: https://www.wdttoneel.nl/
 Description: Headless theme for WDT Toneel. Manage shows, performance dates, directors and authors in WordPress. The separate Nuxt frontend retrieves this content through the REST API and renders the website. This theme renders no public pages. Requires Advanced Custom Fields PRO.
-Version: 1.0.0
+Version: 0.0.1
 Requires at least: 6.2
 Requires PHP: 8.0
 Text Domain: wdt
