@@ -56,8 +56,7 @@ wdt/
 │   │   ├── activity.php
 │   │   └── show.php
 │   ├── acf-notice.php
-│   ├── editor.php
-│   └── images.php
+│   └── editor.php
 ├── languages/
 │   └── nl_NL.po
 ├── .editorconfig
@@ -80,7 +79,6 @@ wdt/
 | [activity.php](inc/content/activity.php) | Defines the Activiteit ACF field group and the REST date filters shared by posts and activities. |
 | [show.php](inc/content/show.php) | Registers shows, their taxonomies and ACF fields. Saves the earliest performance date and makes the Première column sortable in WordPress. |
 | [editor.php](inc/editor.php) | Sets the allowed editor blocks. |
-| [images.php](inc/images.php) | Requests AVIF output when WordPress processes JPEG and HEIC images. |
 
 ## Translations
 
