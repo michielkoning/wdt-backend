@@ -1,0 +1,14 @@
+{
+  "name": "wdt-backend",
+  "private": true,
+  "scripts": {
+    "env:start": "node scripts/wp-env.mjs start",
+    "env:test": "node scripts/wp-env.mjs test",
+    "env:clean": "node scripts/wp-env.mjs clean",
+    "env:check": "node scripts/wp-env.mjs check",
+    "env:wp": "node scripts/wp-env.mjs wp"
+  },
+  "devDependencies": {
+    "@wordpress/env": "12.4.1"
+  }
+}

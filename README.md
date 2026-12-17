@@ -24,6 +24,28 @@ Check the minimum WordPress and PHP versions in [style.css](style.css). The them
 2. Activate the WDT theme in WordPress.
 3. Open [the local shows endpoint](http://wdt.local/wp-json/wp/v2/shows/?acf_format=standard) or replace `wdt.local` with your WordPress host. Expect a JSON array, which may be empty if no shows are published.
 
+## Isolated WordPress checks
+
+Keep Local for everyday editing. From a WDT theme worktree, use Docker Desktop with Compose v2, Node 26 and npm 11.20 or newer. The runner finds ACF PRO beside the primary Local theme through Git’s common directory. For other clones, export `WDT_ACF_PRO_PATH` pointing to the licensed plugin directory containing `acf.php`. Never commit the plugin or a license key.
+
+```sh
+npm ci
+npm run env:check
+```
+
+This starts a fresh WordPress site and MariaDB database, activates WDT and a private copy of ACF PRO, tests a temporary show and the three REST collections, then cleans up even if a test fails. The theme is mounted directly from this worktree. No Local database, uploads or credentials are imported.
+
+For interactive checks, run the steps separately from the same directory.
+
+```sh
+npm run env:start
+npm run env:wp -- plugin list
+npm run env:test
+npm run env:clean
+```
+
+Use the printed localhost URL. Each worktree has its own ports and state under `~/.wp-env/`. Run `npm run env:clean` before moving or removing a worktree and after an interrupted run. It deletes this worktree’s disposable database, uploads, containers and plugin copy. Docker images remain cached. Use the npm scripts so the runner can configure the private plugin, loopback ports and worktree paths.
+
 ## REST API
 
 The theme registers these collections under `/wp-json/wp/v2/`.

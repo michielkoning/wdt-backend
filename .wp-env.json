@@ -1,0 +1,11 @@
+{
+  "testsEnvironment": false,
+  "mappings": {
+    "wp-content/themes/wdt": "."
+  },
+  "config": {
+    "WP_ENVIRONMENT_TYPE": "local",
+    "WDT_WP_ENV": true,
+    "DISALLOW_FILE_MODS": true
+  }
+}
