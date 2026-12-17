@@ -44,7 +44,7 @@ jobs:
       - name: Validate PHP and deployment script
         run: |
           bash -n .github/scripts/deploy.sh
-          bash -n .github/scripts/backups.sh
+          bash -n .github/scripts/transfer.sh
           python3 -B -m unittest discover -s .github/scripts
           find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
           composer install --no-interaction --prefer-dist --no-progress
@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/wdt"
-          git archive HEAD functions.php index.php style.css screenshot.png inc 'languages/*.po' .github/scripts/deploy.sh .github/scripts/backups.sh |
+          git archive HEAD functions.php index.php style.css screenshot.png inc 'languages/*.po' |
             tar -xf - -C "$RUNNER_TEMP/wdt"
           python3 .github/scripts/version.py "$RUNNER_TEMP/wdt" "$RUNNER_TEMP/CHANGELOG.md" | tee -a "$GITHUB_STEP_SUMMARY"
           cd "$RUNNER_TEMP/wdt"
@@ -94,37 +94,7 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           PREFLIGHT: ${{ inputs.preflight || false }}
         run: |
-          set -euo pipefail
-          [[ $SSH_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $SSH_USER =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]] || { echo "Invalid SSH_HOST or SSH_USER" >&2; exit 1; }
-          [[ $SSH_PORT =~ ^[0-9]{1,5}$ && $DEPLOY_PATH =~ ^/[a-zA-Z0-9._/-]+/wp-content/themes/wdt$ ]] || { echo "Invalid SSH_PORT or DEPLOY_PATH" >&2; exit 1; }
-          [[ $WP_URL =~ ^https://[a-zA-Z0-9.-]+(/[a-zA-Z0-9._/-]+)?$ ]] || { echo "Invalid WP_URL" >&2; exit 1; }
-          : "${SSH_PRIVATE_KEY:?Missing private key}" "${SSH_KNOWN_HOSTS:?Missing verified host key}"
-
-          umask 077
-          keys=$(mktemp -d)
-          trap 'rm -rf -- "$keys"' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$keys/id"
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keys/known_hosts"
-          unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
-
-          # Unpack the prepared release outside the web root.
-          remote=$(cat <<'REMOTE'
-          set -eu
-          umask 077
-          work=$(mktemp -d "$HOME/.wdt-deploy.XXXXXXXX")
-          trap 'rm -rf -- "$work"' EXIT
-          cd "$work"
-          tar -xf -
-          bash .github/scripts/deploy.sh "$@"
-          REMOTE
-          )
-          tar -C "$RUNNER_TEMP/wdt" -cf - . |
-            ssh -T -p "$SSH_PORT" -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
-              -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$keys/known_hosts" \
-              "$SSH_USER@$SSH_HOST" "set -- '$DEPLOY_PATH' '$WP_URL' '$PREFLIGHT'; $remote"
-          if [[ $PREFLIGHT == false ]]; then
-            echo "deployed=true" >> "$GITHUB_OUTPUT"
-          fi
+          bash .github/scripts/transfer.sh
 
   release:
     needs: deploy

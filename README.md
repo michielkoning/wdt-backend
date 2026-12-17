@@ -42,13 +42,15 @@ WDT follows the [classic theme directory layout](https://developer.wordpress.org
 wdt/
 ├── .github/
 │   ├── scripts/
-│   │   ├── backups.sh
 │   │   ├── deploy.sh
-│   │   ├── test_backups.py
+│   │   ├── test_deploy.py
 │   │   ├── test_version.py
+│   │   ├── transfer.sh
+│   │   ├── unpack.py
 │   │   └── version.py
 │   └── workflows/
-│       └── deploy.yml
+│       ├── deploy.yml
+│       └── redeploy.yml
 ├── inc/
 │   ├── content/
 │   │   ├── activity.php
@@ -153,7 +155,7 @@ The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt
 
 - Start with an existing, active WDT theme and ACF PRO. Back up the current theme before the first run.
 - [Enable SSH in DirectAdmin](https://www.vimexx.nl/help/ssh-toegang-inschakelen) under **Advanced Features → SSH Keys**. Use the server hostname from Vimexx and port `7685` unless your account specifies another port.
-- The server needs Bash, tar, gzip, diff, ln, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
+- The server needs Bash, tar, mktemp, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
 - Connect with `ssh -p 7685 USER@HOST`. Run `pwd -P` inside the live `wp-content/themes/wdt` directory to get its absolute path. Use the real directory, not a symlink.
 - Generate a dedicated key locally. Choose an unused filename and leave the passphrase empty for non-interactive use.
 
@@ -196,25 +198,22 @@ Open [Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions
 
 To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that trigger the workflow still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next qualifying push.
 
-### Recovery and backups
+### Automatic rollback
 
-Vimexx stores private archives outside the web root in `$HOME/wdt-backups/`. The filename records the **outgoing** theme version from its own `style.css` and the backup time in UTC. The five backups migrated from timestamped folders retain their original times and legacy version `1.0.0`. The first deployment of `0.0.1` also backs up the outgoing `1.0.0` theme.
+Both workflows use [the same SSH transfer](.github/scripts/transfer.sh) and [deployment script](.github/scripts/deploy.sh). Each deployment moves the outgoing theme to a private temporary directory under `$HOME/.wdt-rollback.XXXXXXXX/wdt` before moving the staged theme into place. The two renames briefly leave the live path absent. The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list.
 
-Each deployment moves the current theme to a temporary timestamped folder and moves the staged release into place. The two renames briefly leave the theme path absent. The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list. If the move or check fails, the script attempts to restore the previous directory automatically. A rejected release may remain under `failed/` for inspection.
+A failed install or health check triggers automatic restoration. If restoration itself fails or deployment is interrupted, inspect the live path and the temporary path printed in the run log before retrying. If the live path is absent, verify the saved theme and move its `wdt` directory back to `DEPLOY_PATH`. Successful deployments remove the temporary copy. Vimexx keeps no persistent theme archives.
 
-After a successful check, [the backup helper](.github/scripts/backups.sh) compresses the previous theme, tests gzip integrity and compares the extracted files with the original. Only then does the script remove the temporary copy and keep the latest five archives by timestamp across versions. If verification fails, the original directory stays available, the workflow reports a warning and pruning is skipped. Preflight checks and failed deployments also skip pruning.
+### Redeploy a previous GitHub release
 
-For a later rollback, revert the offending commit on `main` and deploy again. If interrupted, inspect the live path and logged backup first. To inspect an archive over SSH, substitute an existing filename below.
+1. Choose a tag from [WDT releases](https://github.com/michielkoning/wdt-backend/releases), including prereleases such as `v0.0.1`. Confirm that the matching installable ZIP is attached.
+2. Open [Redeploy WDT release to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/redeploy.yml), choose **Run workflow**, select `main` and enter the exact tag.
+3. Leave **Preflight** checked for the first run. This validates the ZIP, theme version, hosting and current REST endpoint without replacing the live theme.
+4. Run again with the same tag and **Preflight** unchecked to deploy to [test.wdttoneel.nl](https://test.wdttoneel.nl). Check the workflow result and the installed theme version.
 
-```sh
-archive="$HOME/wdt-backups/wdt-1.0.0_2026-12-16_04-53-47Z.tar.gz"
-restore_dir=$(mktemp -d "$HOME/.wdt-restore.XXXXXXXX") &&
-  gzip -t "$archive" &&
-  tar -xzf "$archive" -C "$restore_dir" &&
-  grep '^Version:' "$restore_dir/wdt/style.css"
-```
+Redeployment uses the original ZIP with its compiled translations and the current deployment scripts from `main`. It shares the automatic workflow’s deployment lock and environment, creates no tag or release and leaves Git history unchanged. The next qualifying push to `main` can replace the selected version. Pause automatic deployments with `VIMEXX_AUTO_DEPLOY=false` if the site must stay on that version.
 
-If the live theme directory is missing, verify the extracted version and move `$restore_dir/wdt` to the configured absolute `DEPLOY_PATH` before retrying deployment.
+Keep separate backups of the database, uploads and plugins. A theme release cannot restore those.
 
 ## Maintenance
 

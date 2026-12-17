@@ -1,0 +1,56 @@
+name: Redeploy WDT release to Vimexx
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published WDT release tag, including prereleases (e.g. v0.0.1)
+        type: string
+        required: true
+      preflight:
+        description: Validate the release and hosting without replacing the theme
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wdt-vimexx-production
+  cancel-in-progress: false
+
+jobs:
+  redeploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download the published theme ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH" >&2; exit 1; }
+          archive="wdt-${TAG#v}.zip"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$archive" --dir "$RUNNER_TEMP"
+          python3 -B .github/scripts/unpack.py "$TAG" "$RUNNER_TEMP"
+          echo "Selected release: $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Send existing release over SSH
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT || '7685' }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          WP_URL: ${{ vars.WP_URL }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          PREFLIGHT: ${{ inputs.preflight || false }}
+        run: |
+          bash .github/scripts/transfer.sh

@@ -2,7 +2,6 @@
 # Executed on Vimexx inside a private staging directory.
 set -euo pipefail
 umask 077
-source "$(dirname "${BASH_SOURCE[0]}")/backups.sh"
 
 fail() {
   echo "$1" >&2
@@ -28,12 +27,6 @@ health() {
     php -r '$items = json_decode(stream_get_contents(STDIN)); exit(is_array($items) && (!$items || isset($items[0]->id)) ? 0 : 1);'
 }
 
-stamp=$(date -u +%Y-%m-%d_%H-%M-%SZ)
-filename=$(backup_filename "$live" "$stamp") || fail "Invalid WDT theme version or backup timestamp"
-for tool in tar gzip diff ln; do
-  command -v "$tool" >/dev/null || fail "Missing backup tool: $tool"
-done
-
 if [[ $preflight == true ]]; then
   health
   echo 'Preflight passed. The live theme is unchanged.'
@@ -43,24 +36,19 @@ fi
 mkdir release
 mv functions.php index.php style.css screenshot.png inc languages release/
 chmod -R u=rwX,go=rX release
-backup_root="$HOME/wdt-backups"
-[[ ! -L $backup_root ]] || fail "Backup directory cannot be a symlink"
-mkdir -p -m 700 "$backup_root"
-backup="$backup_root/$stamp"
-archive="$backup_root/$filename"
-[[ ! -e $archive && ! -L $archive ]] || fail "Backup archive already exists"
-# Fail before touching the live theme if the timestamp is already in use.
-mkdir -m 700 "$backup"
+# Keep recovery data outside the staging directory, which SSH always cleans up.
+backup=$(mktemp -d "$HOME/.wdt-rollback.XXXXXXXX")
 echo "Temporary rollback copy: $backup/wdt"
 
 rollback() {
   if [[ -d $backup/wdt ]]; then
     echo 'Restoring the previous theme.' >&2
     if [[ -d $live ]]; then
-      mv "$live" "$backup/failed" || return 1
+      mv "$live" ./failed || return 1
     fi
     mv "$backup/wdt" "$live" || return 1
   fi
+  rmdir "$backup"
 }
 trap rollback EXIT
 trap 'exit 1' HUP INT TERM
@@ -69,13 +57,4 @@ mv release "$live"
 health
 trap - EXIT HUP INT TERM
 echo 'Deployment and REST check passed.'
-
-# Never discard the rollback copy or prune older backups if verification fails.
-if archive_backup "$backup" "$archive"; then
-  rm -rf -- "$backup/wdt" && rmdir -- "$backup" ||
-    echo "::warning::Could not remove temporary backup: $backup" >&2
-  prune_backups "$backup_root" "$filename" ||
-    echo '::warning::Could not finish pruning old WDT backups.' >&2
-else
-  echo "::warning::Archive verification failed. Preserved original at $backup/wdt" >&2
-fi
+rm -rf -- "$backup" || echo "::warning::Could not remove temporary copy at $backup" >&2

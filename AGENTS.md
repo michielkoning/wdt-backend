@@ -16,6 +16,10 @@
 - Register field groups on `acf/include_fields` and guard calls to `acf_add_local_field_group()`. ACF PRO provides the repeaters. Keep the missing-plugin notice limited to users who can activate plugins.
 - Validate request data, check capabilities for privileged actions and escape output for its HTML context.
 
+## Show credits
+
+When adding director or author credits or cleaning up show content, follow [the local show formatting guide](agent-instructions/format-content.md).
+
 ## REST compatibility
 
 - Preserve the `shows`, `directors` and `authors` collections under `/wp-json/wp/v2/`. Keep ACF keys, names, return formats and response shapes stable. Coordinate contract changes with the Zod schemas in the Nuxt repository’s `server/schemas/` directory.
@@ -44,6 +48,6 @@ Commit the `.po` sources. GitHub Actions regenerates the ignored `.pot` and `.mo
 - Run `composer install` using the lockfile. Run `php -l` on changed PHP files and `composer check` for coding standards. Use `composer format` for automatic fixes and review the diff.
 - For content changes, check the affected editor fields and REST responses. Start with [local shows](http://wdt.local/wp-json/wp/v2/shows/?acf_format=standard). Check both `nl_NL` and `en_US` when changing translations.
 - Pushes to `main` trigger [the deployment workflow](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. With `VIMEXX_AUTO_DEPLOY=true`, the target is `test.wdttoneel.nl`, despite the GitHub environment name `production`. Confirm the configured destination before deploying.
-- When adding runtime files, update both the workflow archive and [the deployment script](.github/scripts/deploy.sh). The release replaces the entire theme directory. Keep credentials and development dependencies out of it.
+- When adding runtime files, update the workflow archive, [release validation](.github/scripts/unpack.py) and [the deployment script](.github/scripts/deploy.sh). The release replaces the entire theme directory. Keep credentials and development dependencies out of it.
 - Publish GitHub releases only after successful deployments. Match the tag and installable ZIP to the staged version, starting at `v0.0.1`. Keep versions below 1.0.0 marked as prereleases.
-- Run `bash -n .github/scripts/deploy.sh`, `bash -n .github/scripts/backups.sh` and `python3 -B -m unittest discover -s .github/scripts` after deployment changes. Use manual preflight to check the destination without replacing the theme. Preserve rollback on health-check failure and verify each compressed backup against the outgoing theme before removing its directory. Name archives with the outgoing version and UTC timestamp. Retain the five newest by timestamp. See [README.md](README.md) for deployment and recovery steps.
+- Run `bash -n .github/scripts/deploy.sh`, `bash -n .github/scripts/transfer.sh` and `python3 -B -m unittest discover -s .github/scripts` after deployment changes. Use manual preflight to check the destination without replacing the theme. Preserve automatic rollback on failed installs and health checks. Remove the temporary copy after success and retain it if restoration fails. Use the published GitHub release ZIP for manual redeployment. See [README.md](README.md) for deployment and recovery steps.
