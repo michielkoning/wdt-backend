@@ -10,6 +10,8 @@ WDT uses WordPress as a headless CMS. Editors manage content in WordPress, and t
 
 This theme provides the WordPress side of that setup. `index.php` is intentionally empty, so a blank page at the WordPress site root is expected. Make changes to public layouts and styles in the Nuxt frontend.
 
+To render an individual page directly in WordPress, select **Gutenberg** in the page editor’s template settings and save the page. WordPress displays the title, featured image when available, excerpt and block content without custom styling. If the excerpt is blank, WordPress can generate one from the content. The default template remains empty.
+
 ## Why the content model lives in the theme
 
 WDT is a dedicated headless theme for this site. We intentionally register custom post types and taxonomies in [inc/content/](inc/content/) so we can maintain and deploy them alongside their ACF fields and REST filters without a separate plugin.
@@ -78,7 +80,8 @@ wdt/
 │   │   ├── activity.php
 │   │   └── show.php
 │   ├── acf-notice.php
-│   └── editor.php
+│   ├── editor.php
+│   └── gutenberg-page.php
 ├── languages/
 │   └── nl_NL.po
 ├── .editorconfig
@@ -101,6 +104,7 @@ wdt/
 | [activity.php](inc/content/activity.php) | Defines the Activiteit ACF field group and the REST date filters shared by posts and activities. |
 | [show.php](inc/content/show.php) | Registers shows, their taxonomies and ACF fields. Saves the earliest performance date and makes the Première column sortable in WordPress. |
 | [editor.php](inc/editor.php) | Sets the allowed editor blocks. |
+| [gutenberg-page.php](inc/gutenberg-page.php) | WordPress loads this template only for pages assigned to Gutenberg. |
 
 ## Translations
 
