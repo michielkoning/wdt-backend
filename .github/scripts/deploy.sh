@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Executed on Vimexx inside a private staging directory.
+# Executed on the remote host inside a private staging directory.
 set -euo pipefail
 umask 077
 

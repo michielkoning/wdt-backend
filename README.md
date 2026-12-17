@@ -1,6 +1,6 @@
 # WDT WordPress theme
 
-[![Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml/badge.svg?branch=main&event=push)](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml)
+[![Deploy WDT theme](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml/badge.svg?branch=main&event=push)](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml)
 [![Latest GitHub release including prereleases](https://img.shields.io/github/v/release/michielkoning/wdt-backend?include_prereleases&sort=semver)](https://github.com/michielkoning/wdt-backend/releases)
 [![Minimum WordPress version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmichielkoning%2Fwdt-backend%2Fmain%2Fstyle.css&search=%28%3Fm%29%5ERequires%20at%20least%3A%5B%20%5Ct%5D%2A%28%5B0-9.%5D%2B%29&replace=%241%2B&label=WordPress&color=21759B&logo=wordpress&logoColor=white)](#setup-and-verification)
 [![Minimum PHP version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmichielkoning%2Fwdt-backend%2Fmain%2Fstyle.css&search=%28%3Fm%29%5ERequires%20PHP%3A%5B%20%5Ct%5D%2A%28%5B0-9.%5D%2B%29&replace=%241%2B&label=PHP&color=777BB4&logo=php&logoColor=white)](#setup-and-verification)
@@ -165,25 +165,25 @@ cat "$preview/CHANGELOG.md"
 
 ## Automatic deployments to test.wdttoneel.nl
 
-**Automatic deployments are enabled.** Pushes to `main` trigger [Deploy WDT to Vimexx](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. Once PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
+Pushes to `main` trigger [Deploy WDT theme](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. If `WDT_AUTO_DEPLOY=true` and both PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 
 The [deployment script](.github/scripts/deploy.sh) replaces the entire live `wdt` directory with `functions.php`, `index.php`, `style.css`, `screenshot.png`, `inc/` and the freshly built `languages/` directory. Keep production-only files outside that directory. The workflow leaves the database, uploads, plugins and Nuxt deployment alone.
 
-### 1. Prepare Vimexx
+### 1. Prepare the server
 
 - Start with an existing, active WDT theme and ACF PRO. Back up the current theme before the first run.
-- [Enable SSH in DirectAdmin](https://www.vimexx.nl/help/ssh-toegang-inschakelen) under **Advanced Features → SSH Keys**. Use the server hostname from Vimexx and port `7685` unless your account specifies another port.
+- Enable SSH for the deployment account. Use the SSH server hostname and port `7685` unless your account specifies another port.
 - The server needs Bash, tar, mktemp, curl and PHP CLI 8.0 or later. The SSH user must be able to rename the theme directory and write to its parent. The theme and SSH home directory must be on the same filesystem. The home directory must be outside the public web root.
 - Connect with `ssh -p 7685 USER@HOST`. Run `pwd -P` inside the live `wp-content/themes/wdt` directory to get its absolute path. Use the real directory, not a symlink.
 - Generate a dedicated key locally. Choose an unused filename and leave the passphrase empty for non-interactive use.
 
 ```sh
-ssh-keygen -t ed25519 -C "wdt-github-actions" -f ~/.ssh/wdt_vimexx
+ssh-keygen -t ed25519 -C "wdt-github-actions" -f ~/.ssh/wdt_deploy
 ```
 
-[Import the public key](https://www.vimexx.nl/help/ssh-key-toevoegen-aan-je-hostingpakket) from `~/.ssh/wdt_vimexx.pub` into DirectAdmin. Test it with `ssh -o IdentitiesOnly=yes -i ~/.ssh/wdt_vimexx -p 7685 USER@HOST`. Never commit the private key.
+Authorize the public key from `~/.ssh/wdt_deploy.pub` for the deployment account. Test it with `ssh -o IdentitiesOnly=yes -i ~/.ssh/wdt_deploy -p 7685 USER@HOST`. Never commit the private key.
 
 To pin the server identity, replace `HOST` with that same server hostname and run locally:
 
@@ -192,7 +192,7 @@ ssh-keyscan -p 7685 -t ed25519 HOST > wdt-known-hosts
 ssh-keygen -lf wdt-known-hosts
 ```
 
-Verify the fingerprint independently with Vimexx or a previously trusted connection before using the file. A key scan alone does not authenticate the server. If the server uses another host key type, scan that type instead.
+Verify the fingerprint independently with the server administrator or a previously trusted connection before using the file. A key scan alone does not authenticate the server. If the server uses another host key type, scan that type instead.
 
 ### 2. Configure GitHub
 
@@ -200,38 +200,42 @@ The theme repository stores the following variables and secrets under **Settings
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `SSH_HOST` | Variable | Vimexx server hostname without protocol or port |
+| `SSH_HOST` | Variable | SSH server hostname without protocol or port |
 | `SSH_PORT` | Variable | Optional, defaults to `7685` |
-| `SSH_USER` | Variable | DirectAdmin SSH username |
+| `SSH_USER` | Variable | Deployment account username |
 | `DEPLOY_PATH` | Variable | Absolute path ending in `/wp-content/themes/wdt`, without a trailing slash |
 | `WP_URL` | Variable | `https://test.wdttoneel.nl` |
-| `VIMEXX_AUTO_DEPLOY` | Variable | `true` enables automatic deployments on pushes to `main` |
-| `SSH_PRIVATE_KEY` | Secret | Entire contents of `~/.ssh/wdt_vimexx`, including the BEGIN and END lines |
+| `WDT_AUTO_DEPLOY` | Variable | `true` enables automatic deployments on pushes to `main` |
+| `SSH_PRIVATE_KEY` | Secret | Entire contents of `~/.ssh/wdt_deploy`, including the BEGIN and END lines |
 | `SSH_KNOWN_HOSTS` | Secret | Verified host key line from `wdt-known-hosts`, including `[HOST]:7685` |
+
+**Before merging the workflow rename**, open **Actions → Variables** in the repository settings above. Copy the existing provider-prefixed `_AUTO_DEPLOY` value to `WDT_AUTO_DEPLOY` at repository scope. Verify the values match and keep the old variable until the first run on `main` confirms the switch. Only `true` enables automatic deployment. If the old variable is unset, leave the new one unset or set it to `false` to keep deployments disabled.
+
+Both workflows now share the `wdt-production` concurrency group. Wait for all queued and running deployments under the previous group to finish before merging. Avoid rerunning older workflows during the switch because the two groups can run concurrently.
 
 ### Manual checks and deployments
 
-Open [Deploy WDT to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml), choose **Run workflow** and select `main`.
+Open [Deploy WDT theme](https://github.com/michielkoning/wdt-backend/actions/workflows/deploy.yml), choose **Run workflow** and select `main`.
 
 - Leave the preflight checkbox checked to verify the destination, PHP syntax and REST endpoint without replacing the theme.
 - Clear the checkbox to deploy the selected revision to the test site.
 
-To pause automatic deployments, set `VIMEXX_AUTO_DEPLOY` to `false`. Pushes that trigger the workflow still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next qualifying push.
+To pause automatic deployments, set `WDT_AUTO_DEPLOY` to `false`. Pushes that trigger the workflow still run validation, and manual runs remain available. Set it back to `true` to resume deployments on the next qualifying push.
 
 ### Automatic rollback
 
 Both workflows use [the same SSH transfer](.github/scripts/transfer.sh) and [deployment script](.github/scripts/deploy.sh). Each deployment moves the outgoing theme to a private temporary directory under `$HOME/.wdt-rollback.XXXXXXXX/wdt` before moving the staged theme into place. The two renames briefly leave the live path absent. The health check requests `/wp-json/wp/v2/shows/` and expects a JSON list of shows with IDs or an empty list.
 
-A failed install or health check triggers automatic restoration. If restoration itself fails or deployment is interrupted, inspect the live path and the temporary path printed in the run log before retrying. If the live path is absent, verify the saved theme and move its `wdt` directory back to `DEPLOY_PATH`. Successful deployments remove the temporary copy. Vimexx keeps no persistent theme archives.
+A failed install or health check triggers automatic restoration. If restoration itself fails or deployment is interrupted, inspect the live path and the temporary path printed in the run log before retrying. If the live path is absent, verify the saved theme and move its `wdt` directory back to `DEPLOY_PATH`. Successful deployments remove the temporary copy. The deployment script keeps no persistent theme archives.
 
 ### Redeploy a previous GitHub release
 
 1. Choose a tag from [WDT releases](https://github.com/michielkoning/wdt-backend/releases), including prereleases such as `v0.0.1`. Confirm that the matching installable ZIP is attached.
-2. Open [Redeploy WDT release to Vimexx](https://github.com/michielkoning/wdt-backend/actions/workflows/redeploy.yml), choose **Run workflow**, select `main` and enter the exact tag.
+2. Open [Redeploy WDT release](https://github.com/michielkoning/wdt-backend/actions/workflows/redeploy.yml), choose **Run workflow**, select `main` and enter the exact tag.
 3. Leave **Preflight** checked for the first run. This validates the ZIP, theme version, hosting and current REST endpoint without replacing the live theme.
 4. Run again with the same tag and **Preflight** unchecked to deploy to [test.wdttoneel.nl](https://test.wdttoneel.nl). Check the workflow result and the installed theme version.
 
-Redeployment uses the original ZIP with its compiled translations and the current deployment scripts from `main`. It shares the automatic workflow’s deployment lock and environment, creates no tag or release and leaves Git history unchanged. The next qualifying push to `main` can replace the selected version. Pause automatic deployments with `VIMEXX_AUTO_DEPLOY=false` if the site must stay on that version.
+Redeployment uses the original ZIP with its compiled translations and the current deployment scripts from `main`. It shares the automatic workflow’s deployment lock and environment, creates no tag or release and leaves Git history unchanged. The next qualifying push to `main` can replace the selected version. Pause automatic deployments with `WDT_AUTO_DEPLOY=false` if the site must stay on that version.
 
 Keep separate backups of the database, uploads and plugins. A theme release cannot restore those.
 

@@ -1,4 +1,4 @@
-name: Deploy WDT to Vimexx
+name: Deploy WDT theme
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wdt-vimexx-production
+  group: wdt-production
   cancel-in-progress: false
 
 jobs:
@@ -83,7 +83,7 @@ jobs:
 
       - name: Send release over SSH
         id: transfer
-        if: github.event_name == 'workflow_dispatch' || vars.VIMEXX_AUTO_DEPLOY == 'true'
+        if: github.event_name == 'workflow_dispatch' || vars.WDT_AUTO_DEPLOY == 'true'
         env:
           SSH_HOST: ${{ vars.SSH_HOST }}
           SSH_PORT: ${{ vars.SSH_PORT || '7685' }}
