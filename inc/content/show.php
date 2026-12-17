@@ -137,14 +137,19 @@ function wdt_show_premiere_column( string $column_key, int $post_id ): void {
 add_action( 'manage_show_posts_custom_column', 'wdt_show_premiere_column', 10, 2 );
 
 /**
- * Adds the Première column to the admin show list.
+ * Places Première after Title in the admin show list, or last if Title is absent.
  *
  * @param string[] $columns Column labels keyed by column identifier.
  * @return string[] Column labels including Première.
  */
 function wdt_add_premiere_column( array $columns ): array {
-	$columns['premiere_date'] = __( 'Premiere', 'wdt' );
-	return $columns;
+	unset( $columns['premiere_date'] );
+	$title    = array_search( 'title', array_keys( $columns ), true );
+	$position = false === $title ? count( $columns ) : $title + 1;
+
+	return array_slice( $columns, 0, $position, true )
+		+ [ 'premiere_date' => __( 'Premiere', 'wdt' ) ]
+		+ array_slice( $columns, $position, null, true );
 }
 add_filter( 'manage_show_posts_columns', 'wdt_add_premiere_column' );
 
