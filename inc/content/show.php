@@ -129,8 +129,9 @@ function wdt_show_premiere_column( string $column_key, int $post_id ): void {
 	}
 
 	$date = get_post_meta( $post_id, 'premiere_date', true );
-	if ( $date ) {
-		echo esc_html( date_i18n( 'j F Y', $date ) );
+	if ( is_numeric( $date ) ) {
+		// ACF supplies an offset, so the stored Unix timestamp needs the site timezone only on display.
+		echo esc_html( wp_date( 'j F Y', (int) $date, wp_timezone() ) );
 	}
 }
 add_action( 'manage_show_posts_custom_column', 'wdt_show_premiere_column', 10, 2 );
@@ -173,11 +174,10 @@ function wdt_sort_by_premiere_date( WP_Query $query ): void {
 		return;
 	}
 
-	if ( is_main_query() ) {
-		$query->set( 'order', 'DESC' );
-	}
+	$orderby = $query->get( 'orderby' );
 
-	if ( $query->get( 'orderby' ) === 'premiere_date' || is_main_query() ) {
+	// Respect the selected column and let WordPress default to descending order.
+	if ( 'premiere_date' === $orderby || ( $query->is_main_query() && '' === $orderby ) ) {
 		// Include shows that have no performance dates yet.
 		$query->set( 'orderby', 'meta_value_num' );
 		$query->set(
