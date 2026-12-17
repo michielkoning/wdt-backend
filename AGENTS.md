@@ -5,7 +5,7 @@
 - This classic theme provides the WordPress backend for WDT Toneel. Editors manage content in WordPress. A separate Nuxt application renders the public site from the REST API. Keep `index.php` empty and public layouts and styles in Nuxt.
 - WDT intentionally owns its custom post types, taxonomies, ACF fields and REST filters. Keep them together in the theme. Switching themes disables these registrations.
 - Keep shared setup in `wdt_setup()` on `after_setup_theme`. Load each module explicitly in `functions.php` with `require_once get_parent_theme_file_path( 'inc/…' )`. Avoid wildcard imports.
-- Keep show registration, director and author taxonomies, show fields, première dates and admin sorting in `inc/content/show.php`. Keep activity fields and REST date filters in `inc/content/activity.php`. Use `inc/editor.php`, `inc/images.php` and `inc/acf-notice.php` for their respective hooks.
+- Keep show registration, director and author taxonomies, show fields, première dates and admin sorting in `inc/content/show.php`. Keep activity fields and REST date filters in `inc/content/activity.php`. Use `inc/editor.php` and `inc/acf-notice.php` for their respective hooks.
 
 ## PHP and WordPress
 

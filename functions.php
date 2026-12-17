@@ -26,4 +26,3 @@ require_once get_parent_theme_file_path( 'inc/acf-notice.php' );
 require_once get_parent_theme_file_path( 'inc/content/activity.php' );
 require_once get_parent_theme_file_path( 'inc/content/show.php' );
 require_once get_parent_theme_file_path( 'inc/editor.php' );
-require_once get_parent_theme_file_path( 'inc/images.php' );
