@@ -4,8 +4,5 @@
 	<file>functions.php</file>
 	<file>inc</file>
 	<arg name="extensions" value="php"/>
-	<rule ref="WordPress-Core">
-		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
-	</rule>
-	<rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+	<rule ref="WordPress-Core"/>
 </ruleset>

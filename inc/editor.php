@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string[] Block type names allowed by the theme.
  */
 function wdt_allowed_block_types_all_users( bool|array $allowed_blocks, WP_Block_Editor_Context $block_editor_context ): array {
-	return [
+	return array(
 		'core/paragraph',
 		'core/heading',
 		'core/image',
@@ -25,6 +25,6 @@ function wdt_allowed_block_types_all_users( bool|array $allowed_blocks, WP_Block
 		'core/verse',
 		'core/gallery',
 		'core/image',
-	];
+	);
 }
 add_filter( 'allowed_block_types_all', 'wdt_allowed_block_types_all_users', 10, 2 );

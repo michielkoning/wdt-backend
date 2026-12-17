@@ -15,11 +15,11 @@ function wdt_register_activity_fields(): void {
 	}
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_699dca8dc2cd1',
 			'title'        => __( 'Activity', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'               => 'field_699dca8d9ab08',
 					'label'             => __( 'Date', 'wdt' ),
 					'name'              => 'date',
@@ -27,27 +27,27 @@ function wdt_register_activity_fields(): void {
 					'display_format'    => 'j F Y, H:i',
 					'return_format'     => 'c',
 					'allow_in_bindings' => 0,
-				],
-			],
-			'location'     => [
-				[
-					[
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'activity',
-					],
-				],
-				[
-					[
+					),
+				),
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'post',
-					],
-				],
-			],
+					),
+				),
+			),
 			'position'     => 'side',
 			'show_in_rest' => 1,
-		]
+		)
 	);
 }
 add_action( 'acf/include_fields', 'wdt_register_activity_fields' );
@@ -72,7 +72,7 @@ function wdt_query_by_date( array $args, WP_REST_Request $request ): array {
 
 	if ( isset( $date_before ) && isset( $date_after ) ) {
 		$args['meta_compare'] = 'BETWEEN';
-		$args['meta_value']   = [ $date_after, $date_before ];
+		$args['meta_value']   = array( $date_after, $date_before );
 		return $args;
 	}
 

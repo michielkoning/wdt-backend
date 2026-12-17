@@ -10,7 +10,7 @@
 ## PHP and WordPress
 
 - Guard `functions.php` and every PHP module under `inc/` with an `ABSPATH` check before registering hooks or running setup. Exit immediately when WordPress has not loaded.
-- Support PHP 8.0 and WordPress 6.2 as declared in `style.css`. Follow `.editorconfig` and `.phpcs.xml.dist`. Use WordPress-Core formatting with tabs, single-quoted strings where practical and short `[]` arrays.
+- Support PHP 8.0 and WordPress 6.2 as declared in `style.css`. Follow `.editorconfig` and `.phpcs.xml.dist`. Use WordPress-Core formatting with tabs, single-quoted strings where practical and `array()` for array declarations.
 - Use named, `wdt_`-prefixed callbacks. Give functions native parameter and return types that cover the values WordPress and ACF pass. Document parameters, return values and important behavior in PHPDoc. Register hooks beside their callbacks and preserve priorities and accepted argument counts.
 - Inline label arrays in post type and taxonomy registrations. Omit redundant defaults, but preserve explicit settings that affect behavior, including REST visibility and block binding restrictions.
 - Register field groups on `acf/include_fields` and guard calls to `acf_add_local_field_group()`. ACF PRO provides the repeaters. Keep the missing-plugin notice limited to users who can activate plugins.
