@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function wdt_register_show(): void {
 	register_post_type(
 		'show',
-		[
-			'labels'        => [
+		array(
+			'labels'        => array(
 				'name'               => __( 'Shows', 'wdt' ),
 				'singular_name'      => __( 'Show', 'wdt' ),
 				'add_new'            => __( 'Add New', 'wdt' ),
@@ -25,25 +25,25 @@ function wdt_register_show(): void {
 				'not_found'          => __( 'No shows found.', 'wdt' ),
 				'not_found_in_trash' => __( 'No shows found in Trash.', 'wdt' ),
 				'parent_item_colon'  => __( 'Parent Show:', 'wdt' ),
-			],
+			),
 			'menu_icon'     => 'dashicons-tickets-alt',
 			'description'   => __( 'Shows', 'wdt' ),
-			'supports'      => [ 'title', 'editor', 'thumbnail', 'excerpt', 'comments', 'custom-fields' ],
+			'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt', 'comments', 'custom-fields' ),
 			'public'        => true,
 			'menu_position' => 15,
 			'has_archive'   => true,
-			'rewrite'       => [ 'slug' => 'voorstellingen' ],
+			'rewrite'       => array( 'slug' => 'voorstellingen' ),
 			'show_in_rest'  => true,
 			'rest_base'     => 'shows',
-		]
+		)
 	);
 
 	// Directors.
 	register_taxonomy(
 		'director',
 		'show',
-		[
-			'labels'            => [
+		array(
+			'labels'            => array(
 				'name'              => __( 'Directors', 'wdt' ),
 				'singular_name'     => __( 'Director', 'wdt' ),
 				'search_items'      => __( 'Search Directors', 'wdt' ),
@@ -54,20 +54,20 @@ function wdt_register_show(): void {
 				'update_item'       => __( 'Update Director', 'wdt' ),
 				'add_new_item'      => __( 'Add New Director', 'wdt' ),
 				'new_item_name'     => __( 'New Director Name', 'wdt' ),
-			],
+			),
 			'show_admin_column' => true,
-			'rewrite'           => [ 'slug' => 'regisseur' ],
+			'rewrite'           => array( 'slug' => 'regisseur' ),
 			'show_in_rest'      => true,
 			'rest_base'         => 'directors',
-		]
+		)
 	);
 
 	// Authors.
 	register_taxonomy(
 		'author',
 		'show',
-		[
-			'labels'            => [
+		array(
+			'labels'            => array(
 				'name'              => __( 'Authors', 'wdt' ),
 				'singular_name'     => __( 'Author', 'wdt' ),
 				'search_items'      => __( 'Search Authors', 'wdt' ),
@@ -78,12 +78,12 @@ function wdt_register_show(): void {
 				'update_item'       => __( 'Update Author', 'wdt' ),
 				'add_new_item'      => __( 'Add New Author', 'wdt' ),
 				'new_item_name'     => __( 'New Author Name', 'wdt' ),
-			],
+			),
 			'show_admin_column' => true,
-			'rewrite'           => [ 'slug' => 'auteur' ],
+			'rewrite'           => array( 'slug' => 'auteur' ),
 			'show_in_rest'      => true,
 			'rest_base'         => 'authors',
-		]
+		)
 	);
 }
 add_action( 'init', 'wdt_register_show', 0 );
@@ -182,17 +182,17 @@ function wdt_sort_by_premiere_date( WP_Query $query ): void {
 		$query->set( 'orderby', 'meta_value_num' );
 		$query->set(
 			'meta_query',
-			[
+			array(
 				'relation' => 'OR',
-				[
+				array(
 					'key'     => 'premiere_date',
 					'compare' => 'NOT EXISTS',
-				],
-				[
+				),
+				array(
 					'key'     => 'premiere_date',
 					'compare' => 'EXISTS',
-				],
-			]
+				),
+			)
 		);
 	}
 }
@@ -209,97 +209,97 @@ function wdt_register_show_fields(): void {
 	}
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_69addc2d986b9',
 			'title'        => __( 'Banner', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'               => 'field_69addc2d92623',
 					'label'             => __( 'Banner', 'wdt' ),
 					'name'              => 'banner',
 					'type'              => 'image',
 					'allow_in_bindings' => 0,
-				],
-			],
-			'location'     => [
-				[
-					[
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'show',
-					],
-				],
-			],
+					),
+				),
+			),
 			'show_in_rest' => 1,
-		]
+		)
 	);
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_69999d9260cc6',
 			'title'        => __( 'Gallery', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'   => 'field_69999d9260509',
 					'label' => __( 'Gallery', 'wdt' ),
 					'name'  => 'gallery',
 					'type'  => 'gallery',
-				],
-			],
-			'location'     => [
-				[
-					[
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'show',
-					],
-				],
-			],
+					),
+				),
+			),
 			'show_in_rest' => 1,
-		]
+		)
 	);
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_69a73268619c0',
 			'title'        => __( 'Ik ben aanwezig', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'               => 'field_69a73268a1adc',
 					'label'             => __( 'Ik ben aanwezig ticket link', 'wdt' ),
 					'name'              => 'tickets_url',
 					'type'              => 'url',
 					'allow_in_bindings' => 0,
-				],
-			],
-			'location'     => [
-				[
-					[
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'show',
-					],
-				],
-			],
+					),
+				),
+			),
 			'position'     => 'side',
 			'style'        => 'seamless',
 			'show_in_rest' => 1,
-		]
+		)
 	);
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_69999b9dd54d5',
 			'title'        => __( 'Performance dates', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'          => 'field_69999b9e4fc19',
 					'label'        => __( 'Performance dates', 'wdt' ),
 					'name'         => 'dates',
 					'type'         => 'repeater',
 					'button_label' => __( 'Add performance date', 'wdt' ),
-					'sub_fields'   => [
-						[
+					'sub_fields'   => array(
+						array(
 							'key'               => 'field_69999bdf4fc1a',
 							'label'             => __( 'Date', 'wdt' ),
 							'name'              => 'date',
@@ -309,38 +309,38 @@ function wdt_register_show_fields(): void {
 							'return_format'     => 'c',
 							'allow_in_bindings' => 0,
 							'parent_repeater'   => 'field_69999b9e4fc19',
-						],
-					],
-				],
-			],
-			'location'     => [
-				[
-					[
+						),
+					),
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'show',
-					],
-				],
-			],
+					),
+				),
+			),
 			'position'     => 'side',
 			'show_in_rest' => 1,
-		]
+		)
 	);
 
 	acf_add_local_field_group(
-		[
+		array(
 			'key'          => 'group_6ae8fe436755c',
 			'title'        => __( 'Plays', 'wdt' ),
-			'fields'       => [
-				[
+			'fields'       => array(
+				array(
 					'key'          => 'field_6ae8fe43ae4d2',
 					'label'        => __( 'Acts', 'wdt' ),
 					'name'         => 'acts',
 					'type'         => 'repeater',
 					'layout'       => 'row',
 					'button_label' => __( 'Add act', 'wdt' ),
-					'sub_fields'   => [
-						[
+					'sub_fields'   => array(
+						array(
 							'key'               => 'field_6ae90036f2f21',
 							'label'             => __( 'Title', 'wdt' ),
 							'name'              => 'title',
@@ -348,8 +348,8 @@ function wdt_register_show_fields(): void {
 							'required'          => 1,
 							'allow_in_bindings' => 0,
 							'parent_repeater'   => 'field_6ae8fe43ae4d2',
-						],
-						[
+						),
+						array(
 							'key'               => 'field_6ae8fe8bae4d3',
 							'label'             => __( 'Authors', 'wdt' ),
 							'name'              => 'authors',
@@ -359,29 +359,29 @@ function wdt_register_show_fields(): void {
 							'field_type'        => 'multi_select',
 							'allow_in_bindings' => 0,
 							'parent_repeater'   => 'field_6ae8fe43ae4d2',
-						],
-						[
+						),
+						array(
 							'key'               => 'field_6ae8febbae4d4',
 							'label'             => __( 'Description', 'wdt' ),
 							'name'              => 'content',
 							'type'              => 'textarea',
 							'allow_in_bindings' => 0,
 							'parent_repeater'   => 'field_6ae8fe43ae4d2',
-						],
-					],
-				],
-			],
-			'location'     => [
-				[
-					[
+						),
+					),
+				),
+			),
+			'location'     => array(
+				array(
+					array(
 						'param'    => 'post_type',
 						'operator' => '==',
 						'value'    => 'show',
-					],
-				],
-			],
+					),
+				),
+			),
 			'show_in_rest' => 1,
-		]
+		)
 	);
 }
 add_action( 'acf/include_fields', 'wdt_register_show_fields' );
