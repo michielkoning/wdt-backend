@@ -22,6 +22,16 @@ function wdt_setup(): void {
 }
 add_action( 'after_setup_theme', 'wdt_setup' );
 
+/**
+ * Hides the ACF administration menu because WDT maintains field groups in code.
+ *
+ * @return bool Whether to show the ACF administration menu.
+ */
+function wdt_show_acf_admin(): bool {
+	return false;
+}
+add_filter( 'acf/settings/show_admin', 'wdt_show_acf_admin', 10, 0 );
+
 require_once get_parent_theme_file_path( 'inc/acf-notice.php' );
 require_once get_parent_theme_file_path( 'inc/content/activity.php' );
 require_once get_parent_theme_file_path( 'inc/content/show.php' );
