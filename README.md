@@ -79,6 +79,7 @@ wdt/
 │   ├── content/
 │   │   ├── activity.php
 │   │   └── show.php
+│   ├── acf-admin.php
 │   ├── acf-notice.php
 │   └── editor.php
 ├── languages/
@@ -99,6 +100,7 @@ wdt/
 
 | Module | Responsibility |
 | --- | --- |
+| [acf-admin.php](inc/acf-admin.php) | Hides the ACF administration menu while the WDT theme is active. |
 | [acf-notice.php](inc/acf-notice.php) | Warns users who can activate plugins when ACF PRO is missing or inactive. |
 | [activity.php](inc/content/activity.php) | Defines the Activiteit ACF field group and the REST date filters shared by posts and activities. |
 | [show.php](inc/content/show.php) | Registers shows, their taxonomies and ACF fields. Saves the earliest performance date and makes the Première column sortable in WordPress. |
