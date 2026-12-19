@@ -117,6 +117,71 @@ function wdt_set_premiere_date( int|string $post_id ): void {
 add_action( 'acf/save_post', 'wdt_set_premiere_date' );
 
 /**
+ * Store the latest valid performance as a Unix timestamp after ACF or REST saves.
+ *
+ * @param int|string|WP_Post $post ACF object identifier or REST post.
+ */
+function wdt_set_last_performance_date( int|string|WP_Post $post ): void {
+	$post_id = $post instanceof WP_Post ? $post->ID : $post;
+	if ( ! is_numeric( $post_id ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+
+	$parent_id = wp_is_post_revision( $post_id );
+	$post_id   = $parent_id ? $parent_id : (int) $post_id;
+	if ( 'show' !== get_post_type( $post_id ) ) {
+		return;
+	}
+
+	// Unformatted repeater rows use field keys and preserve the original local time.
+	$rows     = get_field( 'dates', $post_id, false );
+	$timezone = new DateTimeZone( 'Europe/Amsterdam' );
+	$latest   = null;
+	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+		$value = $row['field_69999bdf4fc1a'] ?? null;
+		if ( ! is_string( $value ) || str_contains( $value, "\0" ) ) {
+			continue;
+		}
+
+		// Reject dates PHP would normalize, including skipped spring-forward times.
+		$start = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $value, $timezone );
+		if ( $start && $start->format( 'Y-m-d H:i:s' ) === $value && ( ! $latest || $start > $latest ) ) {
+			$latest = $start;
+		}
+	}
+
+	if ( $latest ) {
+		update_post_meta( $post_id, 'last_performance_date', $latest->getTimestamp() );
+	} else {
+		delete_post_meta( $post_id, 'last_performance_date' );
+	}
+}
+add_action( 'acf/save_post', 'wdt_set_last_performance_date', 20 );
+add_action( 'rest_after_insert_show', 'wdt_set_last_performance_date' );
+
+/**
+ * Populate existing shows once after deployment, when ACF fields are available.
+ */
+function wdt_backfill_last_performance_dates(): void {
+	if ( get_option( 'wdt_last_performance_dates_ready' ) || ! function_exists( 'get_field' ) ) {
+		return;
+	}
+
+	$shows = get_posts(
+		array(
+			'post_type'      => 'show',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+		)
+	);
+	foreach ( $shows as $show ) {
+		wdt_set_last_performance_date( $show );
+	}
+	update_option( 'wdt_last_performance_dates_ready', true );
+}
+add_action( 'init', 'wdt_backfill_last_performance_dates', 20 );
+
+/**
  * Prints the localized première date in the admin show list when available.
  *
  * @param string $column_key Identifier of the column being rendered.
@@ -385,3 +450,37 @@ function wdt_register_show_fields(): void {
 	);
 }
 add_action( 'acf/include_fields', 'wdt_register_show_fields' );
+
+/**
+ * Register the optional shows collection filter.
+ *
+ * @param array $params REST collection parameters.
+ * @return array Collection parameters including upcoming.
+ */
+function wdt_show_collection_params( array $params ): array {
+	$params['upcoming'] = array( 'type' => 'boolean' );
+	return $params;
+}
+add_filter( 'rest_show_collection_params', 'wdt_show_collection_params' );
+
+/**
+ * Restrict the REST query before WordPress calculates pagination totals.
+ *
+ * @param array           $args    Show query arguments.
+ * @param WP_REST_Request $request Collection request.
+ * @return array Filtered query arguments.
+ */
+function wdt_filter_upcoming_shows( array $args, WP_REST_Request $request ): array {
+	if ( ! $request['upcoming'] ) {
+		return $args;
+	}
+
+	$args['meta_query'][] = array(
+		'key'     => 'last_performance_date',
+		'value'   => time(),
+		'compare' => '>',
+		'type'    => 'NUMERIC',
+	);
+	return $args;
+}
+add_filter( 'rest_show_query', 'wdt_filter_upcoming_shows', 10, 2 );

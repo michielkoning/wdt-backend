@@ -56,6 +56,8 @@ The theme registers these collections under `/wp-json/wp/v2/`.
 | `directors` | Director terms assigned to productions |
 | `authors` | Author terms assigned to productions |
 
+Use `GET /wp-json/wp/v2/shows?upcoming=true` to select productions with at least one performance strictly after the current instant (Europe/Amsterdam). This combines with search, directors and authors before pagination. Each production retains all its dates. Omit the parameter or pass `false` for the full collection.
+
 ## Theme files
 
 WDT follows the [classic theme directory layout](https://developer.wordpress.org/themes/basics/organizing-theme-files/).
