@@ -385,3 +385,74 @@ function wdt_register_show_fields(): void {
 	);
 }
 add_action( 'acf/include_fields', 'wdt_register_show_fields' );
+
+/**
+ * Register the optional shows collection filter.
+ *
+ * @param array $params REST collection parameters.
+ * @return array Collection parameters including upcoming.
+ */
+function wdt_show_collection_params( array $params ): array {
+	$params['upcoming'] = array( 'type' => 'boolean' );
+	return $params;
+}
+add_filter( 'rest_show_collection_params', 'wdt_show_collection_params' );
+
+/**
+ * Find shows with a future performance, including shows that have already opened.
+ *
+ * @param DateTimeImmutable $now Exclusive cutoff.
+ * @return int[] Matching show IDs.
+ */
+function wdt_upcoming_show_ids( DateTimeImmutable $now ): array {
+	global $wpdb;
+
+	// Read raw ACF times in one query. Ignore leftover rows beyond the repeater count.
+	$rows = $wpdb->get_results(
+		"SELECT performance.post_id, performance.meta_value
+		FROM $wpdb->postmeta counts
+		JOIN $wpdb->postmeta performance ON performance.post_id = counts.post_id
+		WHERE counts.meta_key = 'dates'
+		AND performance.meta_key REGEXP '^dates_[0-9]+_date$'
+		AND CAST(SUBSTRING_INDEX(SUBSTRING(performance.meta_key, 7), '_', 1) AS UNSIGNED) < CAST(counts.meta_value AS UNSIGNED)"
+	);
+
+	$timezone = new DateTimeZone( 'Europe/Amsterdam' );
+	$ids      = array();
+	foreach ( $rows as $row ) {
+		$value = $row->meta_value;
+		if ( isset( $ids[ $row->post_id ] ) || ! is_string( $value ) || str_contains( $value, "\0" ) ) {
+			continue;
+		}
+
+		// Reject dates PHP would normalize, including skipped spring-forward times.
+		$start = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $value, $timezone );
+		if ( $start && $start > $now && $start->format( 'Y-m-d H:i:s' ) === $value ) {
+			$ids[ $row->post_id ] = (int) $row->post_id;
+		}
+	}
+	return array_values( $ids );
+}
+
+/**
+ * Restrict the REST query before WordPress calculates pagination totals.
+ *
+ * @param array           $args    Show query arguments.
+ * @param WP_REST_Request $request Collection request.
+ * @return array Filtered query arguments.
+ */
+function wdt_filter_upcoming_shows( array $args, WP_REST_Request $request ): array {
+	if ( ! $request['upcoming'] ) {
+		return $args;
+	}
+
+	$ids = wdt_upcoming_show_ids( new DateTimeImmutable() );
+	if ( ! empty( $args['post__in'] ) ) {
+		$ids = array_intersect( $args['post__in'], $ids );
+	}
+	// WP_Query ignores exclusions alongside post__in and treats an empty list as all posts.
+	$ids              = array_diff( $ids, $args['post__not_in'] ?? array() );
+	$args['post__in'] = $ids ? array_values( $ids ) : array( 0 );
+	return $args;
+}
+add_filter( 'rest_show_query', 'wdt_filter_upcoming_shows', 10, 2 );
