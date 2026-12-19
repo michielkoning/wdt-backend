@@ -89,39 +89,11 @@ function wdt_register_show(): void {
 add_action( 'init', 'wdt_register_show', 0 );
 
 /**
- * Stores the earliest performance date as a Unix timestamp for sorting.
- *
- * Uses the parent post for revisions and removes the première date when
- * no performance dates remain.
- *
- * @param int|string $post_id Object identifier supplied by ACF on save.
- * @return void
- */
-function wdt_set_premiere_date( int|string $post_id ): void {
-	// If this is a revision, get real post ID.
-	$parent_id = wp_is_post_revision( $post_id );
-
-	if ( false !== $parent_id ) {
-		$post_id = $parent_id;
-	}
-
-	$rows = get_field( 'dates', $post_id );
-	if ( $rows ) {
-		$dates = array_column( $rows, 'date' );
-		sort( $dates );
-		update_post_meta( $post_id, 'premiere_date', strtotime( $dates[0] ) );
-	} else {
-		delete_post_meta( $post_id, 'premiere_date' );
-	}
-}
-add_action( 'acf/save_post', 'wdt_set_premiere_date' );
-
-/**
- * Store the latest valid performance as a Unix timestamp after ACF or REST saves.
+ * Store the first and last valid performances as Unix timestamps in one pass.
  *
  * @param int|string|WP_Post $post ACF object identifier or REST post.
  */
-function wdt_set_last_performance_date( int|string|WP_Post $post ): void {
+function wdt_set_performance_dates( int|string|WP_Post $post ): void {
 	$post_id = $post instanceof WP_Post ? $post->ID : $post;
 	if ( ! is_numeric( $post_id ) || ! function_exists( 'get_field' ) ) {
 		return;
@@ -136,6 +108,7 @@ function wdt_set_last_performance_date( int|string|WP_Post $post ): void {
 	// Unformatted repeater rows use field keys and preserve the original local time.
 	$rows     = get_field( 'dates', $post_id, false );
 	$timezone = new DateTimeZone( 'Europe/Amsterdam' );
+	$earliest = null;
 	$latest   = null;
 	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 		$value = $row['field_69999bdf4fc1a'] ?? null;
@@ -145,25 +118,34 @@ function wdt_set_last_performance_date( int|string|WP_Post $post ): void {
 
 		// Reject dates PHP would normalize, including skipped spring-forward times.
 		$start = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $value, $timezone );
-		if ( $start && $start->format( 'Y-m-d H:i:s' ) === $value && ( ! $latest || $start > $latest ) ) {
+		if ( ! $start || $start->format( 'Y-m-d H:i:s' ) !== $value ) {
+			continue;
+		}
+
+		if ( ! $earliest || $start < $earliest ) {
+			$earliest = $start;
+		}
+		if ( ! $latest || $start > $latest ) {
 			$latest = $start;
 		}
 	}
 
-	if ( $latest ) {
+	if ( $earliest && $latest ) {
+		update_post_meta( $post_id, 'premiere_date', $earliest->getTimestamp() );
 		update_post_meta( $post_id, 'last_performance_date', $latest->getTimestamp() );
 	} else {
+		delete_post_meta( $post_id, 'premiere_date' );
 		delete_post_meta( $post_id, 'last_performance_date' );
 	}
 }
-add_action( 'acf/save_post', 'wdt_set_last_performance_date', 20 );
-add_action( 'rest_after_insert_show', 'wdt_set_last_performance_date' );
+add_action( 'acf/save_post', 'wdt_set_performance_dates', 20 );
+add_action( 'rest_after_insert_show', 'wdt_set_performance_dates' );
 
 /**
  * Populate existing shows once after deployment, when ACF fields are available.
  */
-function wdt_backfill_last_performance_dates(): void {
-	if ( get_option( 'wdt_last_performance_dates_ready' ) || ! function_exists( 'get_field' ) ) {
+function wdt_backfill_performance_dates(): void {
+	if ( get_option( 'wdt_performance_dates_ready' ) || ! function_exists( 'get_field' ) ) {
 		return;
 	}
 
@@ -175,11 +157,11 @@ function wdt_backfill_last_performance_dates(): void {
 		)
 	);
 	foreach ( $shows as $show ) {
-		wdt_set_last_performance_date( $show );
+		wdt_set_performance_dates( $show );
 	}
-	update_option( 'wdt_last_performance_dates_ready', true );
+	update_option( 'wdt_performance_dates_ready', true );
 }
-add_action( 'init', 'wdt_backfill_last_performance_dates', 20 );
+add_action( 'init', 'wdt_backfill_performance_dates', 20 );
 
 /**
  * Prints the localized première date in the admin show list when available.
@@ -195,7 +177,6 @@ function wdt_show_premiere_column( string $column_key, int $post_id ): void {
 
 	$date = get_post_meta( $post_id, 'premiere_date', true );
 	if ( is_numeric( $date ) ) {
-		// ACF supplies an offset, so the stored Unix timestamp needs the site timezone only on display.
 		echo esc_html( wp_date( 'j F Y', (int) $date, wp_timezone() ) );
 	}
 }

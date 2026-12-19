@@ -53,7 +53,7 @@ Preserve spelling, accents and name prefixes. Distinguish original authors from 
 
 1. Read `GET shows/{postId}?acf_format=standard`. Check all saved `acf.dates[].date` values against the intended schedule. Parse their ISO offsets and find the earliest timestamp across all rows, even if the rows are out of order. Interpret raw ACF values without offsets in `wp_timezone()`.
 2. Compare that timestamp with the stored Unix timestamp in `premiere_date`. Confirm that the admin **Première** column shows the earliest local calendar date using `wp_date( 'j F Y', $timestamp, wp_timezone() )`. Local midnight can fall on the previous UTC day. Never adjust the stored timestamp by hand to change its display.
-3. If the repeater is empty, verify that `premiere_date` is absent and the column is blank. If the metadata is stale after a REST write, confirm the local site and show ID, then run `wp eval 'wdt_set_premiere_date(473);'` with the actual show ID. Read back the metadata and admin column. If either still differs, keep the schedule in the body and report the discrepancy.
+3. If the repeater is empty, verify that `premiere_date` is absent and the column is blank. If the metadata is stale after a REST write, confirm the local site and show ID, then run `wp eval 'wdt_set_performance_dates(473);'` with the actual show ID. Read back the metadata and admin column. If either still differs, keep the schedule in the body and report the discrepancy.
 
 For *Apocalypso* (473), all eight performances lacked start times. The first row was `2015-05-08 00:00:00` and the admin première was **8 May 2015**. For *Verlies, verlangen & opnieuw beginnen* (2819), five date-only rows yielded **18 February 2017**. In both cases the frontend displayed dates only.
 
