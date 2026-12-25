@@ -22,6 +22,7 @@ function wdt_setup(): void {
 }
 add_action( 'after_setup_theme', 'wdt_setup' );
 
+require_once get_parent_theme_file_path( 'inc/acf-admin.php' );
 require_once get_parent_theme_file_path( 'inc/acf-notice.php' );
 require_once get_parent_theme_file_path( 'inc/content/activity.php' );
 require_once get_parent_theme_file_path( 'inc/content/show.php' );
