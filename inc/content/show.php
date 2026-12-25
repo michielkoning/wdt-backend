@@ -130,7 +130,7 @@ function wdt_set_premiere_date( int|string|WP_Post $post ): void {
 		}
 	}
 
-	if ( $earliest && $latest ) {
+	if ( $earliest ) {
 		update_post_meta( $post_id, 'premiere_date', $earliest->getTimestamp() );
 		update_post_meta( $post_id, 'last_performance_date', $latest->getTimestamp() );
 	} else {

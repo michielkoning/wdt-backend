@@ -83,6 +83,9 @@ wdt/
 │   └── editor.php
 ├── languages/
 │   └── nl_NL.po
+├── tests/
+│   ├── class-wp-rest-request.php
+│   └── dates.php
 ├── .editorconfig
 ├── .gitignore
 ├── .phpcs.xml.dist
@@ -91,6 +94,7 @@ wdt/
 ├── composer.lock
 ├── functions.php
 ├── index.php
+├── phpstan.neon.dist
 ├── screenshot.png
 └── style.css
 ```
@@ -121,11 +125,9 @@ wp i18n update-po languages/wdt.pot languages/nl_NL.po
 
 Translate new entries in `languages/nl_NL.po` and commit the edited `.po` file. Run `wp i18n make-mo languages` to preview changes in local WordPress. To add another locale, provide a matching source file such as `languages/nl_BE.po`.
 
-## Formatting
+## Tests and formatting
 
 [.editorconfig](.editorconfig) follows the [WordPress editor settings](https://github.com/WordPress/wordpress-develop/blob/trunk/.editorconfig). Use an EditorConfig-compatible editor to apply whitespace settings on save.
-
-[.phpcs.xml.dist](.phpcs.xml.dist) applies [WordPress-Core](https://github.com/WordPress/WordPress-Coding-Standards) to `functions.php` and the PHP modules in `inc/`. The empty `index.php` stays untouched.
 
 Run these commands from the theme directory with PHP and Composer installed.
 
@@ -133,6 +135,16 @@ Run these commands from the theme directory with PHP and Composer installed.
 composer install
 composer check
 ```
+
+Run `composer check` locally to run the same three commands that GitHub Actions runs as separate steps.
+
+| GitHub Actions step | Local command | Coverage |
+| --- | --- | --- |
+| Check WordPress coding standards | `composer lint` | [WordPress-Core rules](.phpcs.xml.dist) for `functions.php`, `inc/` and `tests/`. |
+| Run theme regression tests | `composer test` | [Date tests](tests/dates.php) for first and last performances, invalid dates, daylight saving time, upcoming shows and REST date bounds. |
+| Run PHPStan | `composer phpstan` | [Level 5 analysis](phpstan.neon.dist) of `functions.php` and `inc/` targeting PHP 8.0 with WordPress 6.2 and ACF PRO stubs. |
+
+The regression tests use in-memory substitutes for WordPress and ACF. They need no database. To exercise the theme with WordPress and ACF PRO installed, run the separate [integration smoke test](#isolated-wordpress-checks).
 
 Run `composer format` to apply automatic fixes, then review the changes and run `composer check` again. Some findings require manual edits. Composer dependencies are only needed for development.
 
@@ -167,7 +179,9 @@ cat "$preview/CHANGELOG.md"
 
 ## Automatic deployments to test.wdttoneel.nl
 
-Pushes to `main` trigger [Deploy WDT theme](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. If `WDT_AUTO_DEPLOY=true` and both PHP syntax checks and `composer check` pass, GitHub Actions deploys the theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
+Pushes to `main` trigger [Deploy WDT theme](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. The workflow checks shell and PHP syntax, runs the deployment script tests and installs the locked Composer dependencies. The [three Composer checks](#tests-and-formatting) must all pass before the release build starts.
+
+With `WDT_AUTO_DEPLOY=true`, GitHub Actions deploys the built theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
 
 The GitHub environment is named `production`, but the configured destination is the test site. The workflow leaves `www.wdttoneel.nl` unchanged.
 

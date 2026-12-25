@@ -2,7 +2,10 @@
   "name": "wdt/headless-theme",
   "type": "wordpress-theme",
   "require-dev": {
-    "wp-coding-standards/wpcs": "^3.0"
+    "wp-coding-standards/wpcs": "^3.0",
+    "phpstan/phpstan": "^2.1",
+    "php-stubs/wordpress-stubs": "~6.2.0",
+    "php-stubs/acf-pro-stubs": "^6.0"
   },
   "config": {
     "allow-plugins": {
@@ -10,7 +13,14 @@
     }
   },
   "scripts": {
-    "check": "phpcs --standard=.phpcs.xml.dist",
-    "format": "phpcbf --standard=.phpcs.xml.dist"
+    "check": [
+      "@lint",
+      "@test",
+      "@phpstan"
+    ],
+    "format": "phpcbf --standard=.phpcs.xml.dist",
+    "lint": "phpcs --standard=.phpcs.xml.dist",
+    "phpstan": "phpstan analyse --memory-limit=512M",
+    "test": "@php tests/dates.php"
   }
 }

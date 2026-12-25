@@ -3,6 +3,7 @@
 	<description>WordPress PHP coding standards for the WDT theme.</description>
 	<file>functions.php</file>
 	<file>inc</file>
+	<file>tests</file>
 	<arg name="extensions" value="php"/>
 	<rule ref="WordPress-Core"/>
 </ruleset>

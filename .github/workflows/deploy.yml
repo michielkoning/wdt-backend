@@ -46,9 +46,19 @@ jobs:
           bash -n .github/scripts/deploy.sh
           bash -n .github/scripts/transfer.sh
           python3 -B -m unittest discover -s .github/scripts
-          find functions.php index.php inc -name '*.php' -print0 | xargs -0 -n1 php -l
-          composer install --no-interaction --prefer-dist --no-progress
-          composer check
+          find functions.php index.php inc tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check WordPress coding standards
+        run: composer lint
+
+      - name: Run theme regression tests
+        run: composer test
+
+      - name: Run PHPStan
+        run: composer phpstan
 
       - name: Build release and generate translations
         shell: bash
