@@ -1,0 +1,44 @@
+name: WDT theme checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate PHP and deployment script
+        run: |
+          bash -n .github/scripts/deploy.sh
+          bash -n .github/scripts/transfer.sh
+          python3 -B -m unittest discover -s .github/scripts
+          find functions.php index.php inc tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check WordPress coding standards
+        run: composer lint
+
+      - name: Run theme regression tests
+        run: composer test
+
+      - name: Run PHPStan
+        run: composer phpstan

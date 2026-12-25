@@ -73,6 +73,7 @@ wdt/
 │   │   ├── unpack.py
 │   │   └── version.py
 │   └── workflows/
+│       ├── checks.yml
 │       ├── deploy.yml
 │       └── redeploy.yml
 ├── inc/
@@ -138,7 +139,9 @@ composer install
 composer check
 ```
 
-Run `composer check` locally to run the same three commands that GitHub Actions runs as separate steps.
+The [theme checks](.github/workflows/checks.yml) run on pull requests targeting `main`, including Dependabot updates. They use read-only repository access and run without the production environment. Pull requests never build or deploy a release.
+
+The deployment workflow calls the same checks before building. Run `composer check` locally to reproduce the three Composer steps.
 
 | GitHub Actions step | Local command | Coverage |
 | --- | --- | --- |
