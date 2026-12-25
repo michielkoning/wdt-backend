@@ -33,7 +33,7 @@ npm ci
 npm run env:check
 ```
 
-This starts a fresh WordPress site and MariaDB database, activates WDT and a private copy of ACF PRO, tests a temporary show and the three REST collections, then cleans up even if a test fails. The theme is mounted directly from this worktree. No Local database, uploads or credentials are imported.
+This starts a fresh WordPress site and MariaDB database, activates WDT and a private copy of ACF PRO, checks editor and REST saves on temporary shows, tests the three REST collections, then cleans up even if a test fails. The theme is mounted directly from this worktree. No Local database, uploads or credentials are imported.
 
 For interactive checks, run the steps separately from the same directory.
 
@@ -56,7 +56,7 @@ The theme registers these collections under `/wp-json/wp/v2/`.
 | `directors` | Director terms assigned to productions |
 | `authors` | Author terms assigned to productions |
 
-Use `GET /wp-json/wp/v2/shows?upcoming=true` to select productions with at least one performance strictly after the current instant (Europe/Amsterdam). This combines with search, directors and authors before pagination. Each production retains all its dates. Omit the parameter or pass `false` for the full collection.
+Use `GET /wp-json/wp/v2/shows?upcoming=true` to select productions with at least one performance strictly after the current instant. The theme interprets performance dates in the configured WordPress timezone. This combines with search, directors and authors before pagination. Each production retains all its dates. Omit the parameter or pass `false` for the full collection.
 
 ## Theme files
 

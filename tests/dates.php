@@ -16,6 +16,10 @@ function add_filter() {}
 
 require __DIR__ . '/class-wp-rest-request.php';
 
+function wp_timezone(): DateTimeZone {
+	return new DateTimeZone( 'America/New_York' );
+}
+
 function wp_is_post_revision( $id ) {
 	return 42 === $id ? 7 : false;
 }
@@ -56,8 +60,8 @@ $rows     = array(
 	array( 'field_69999bdf4fc1a' => '2025-04-04 20:00:00' ),
 );
 wdt_set_premiere_date( 42 );
-$winter = strtotime( '2025-01-03 19:00:00 UTC' );
-$summer = strtotime( '2025-07-12 18:00:00 UTC' );
+$winter = strtotime( '2025-01-04 01:00:00 UTC' );
+$summer = strtotime( '2025-07-13 00:00:00 UTC' );
 wdt_expect( $winter, $metadata[7]['premiere_date'], 'Earliest performance on revision parent' );
 wdt_expect( $summer, $metadata[7]['last_performance_date'], 'Latest performance in summer time' );
 
@@ -70,14 +74,17 @@ $rows = false;
 wdt_set_premiere_date( 7 );
 wdt_expect( array(), $metadata[7], 'Removing all dates clears both timestamps' );
 
+// Recreate stale metadata before replacing every performance with invalid rows.
+$rows = array( array( 'field_69999bdf4fc1a' => '2025-01-03 20:00:00' ) );
+wdt_set_premiere_date( 7 );
 $rows = array(
 	array( 'field_69999bdf4fc1a' => '2025-02-30 20:00:00' ),
-	array( 'field_69999bdf4fc1a' => '2025-03-30 02:30:00' ),
+	array( 'field_69999bdf4fc1a' => '2025-03-09 02:30:00' ),
 	array( 'field_69999bdf4fc1a' => "2025-01-03 20:00:00\0" ),
 	array(),
 );
 wdt_set_premiere_date( 7 );
-wdt_expect( array(), $metadata[7], 'Ignore invalid dates and the Amsterdam DST gap' );
+wdt_expect( array(), $metadata[7], 'Ignore invalid dates and the New York DST gap' );
 
 $args   = array( 'paged' => 2 );
 $after  = array( 'date_after' => '20250101' );

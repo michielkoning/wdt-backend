@@ -107,7 +107,7 @@ function wdt_set_premiere_date( int|string|WP_Post $post ): void {
 
 	// Unformatted repeater rows use field keys and preserve the original local time.
 	$rows     = get_field( 'dates', $post_id, false );
-	$timezone = new DateTimeZone( 'Europe/Amsterdam' );
+	$timezone = wp_timezone();
 	$earliest = null;
 	$latest   = null;
 	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
@@ -177,7 +177,7 @@ function wdt_show_premiere_column( string $column_key, int $post_id ): void {
 
 	$date = get_post_meta( $post_id, 'premiere_date', true );
 	if ( is_numeric( $date ) ) {
-		// ACF supplies an offset, so the stored Unix timestamp needs the site timezone only on display.
+		// Display the stored instant in the same site timezone used for performance dates.
 		echo esc_html( wp_date( 'j F Y', (int) $date, wp_timezone() ) );
 	}
 }
