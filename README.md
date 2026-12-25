@@ -184,7 +184,7 @@ cat "$preview/CHANGELOG.md"
 
 ## Automatic deployments to test.wdttoneel.nl
 
-Pushes to `main` trigger [Deploy WDT theme](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. The workflow checks shell and PHP syntax, runs the deployment script tests and installs the locked Composer dependencies. The [three Composer checks](#tests-and-formatting) must all pass before the release build starts.
+Pushes to `main` trigger [Deploy WDT theme](.github/workflows/deploy.yml) unless changes are limited to `README.md`, `AGENTS.md`, or both. The workflow installs the locked Composer dependencies. The [three Composer checks](#tests-and-formatting) must all pass before the release build starts.
 
 With `WDT_AUTO_DEPLOY=true`, GitHub Actions deploys the built theme to [test.wdttoneel.nl](https://test.wdttoneel.nl) and checks the [shows endpoint](https://test.wdttoneel.nl/wp-json/wp/v2/shows/).
 
