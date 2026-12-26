@@ -35,6 +35,8 @@ npm run env:check
 
 This starts a fresh WordPress site and MariaDB database, activates WDT and a private copy of ACF PRO, checks editor and REST saves on temporary shows, tests the three REST collections, then cleans up even if a test fails. The theme is mounted directly from this worktree. No Local database, uploads or credentials are imported.
 
+The [upcoming shows REST tests](scripts/wp-env-upcoming.php) cover mixed, past and missing dates, the exact start time, boolean validation, search and taxonomy filters, and pagination totals. They run through `npm run env:test` with ACF PRO.
+
 For interactive checks, run the steps separately from the same directory.
 
 ```sh

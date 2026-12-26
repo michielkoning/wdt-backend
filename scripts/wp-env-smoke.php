@@ -143,3 +143,5 @@ if ( 200 !== $response->get_status() || ( $data['id'] ?? null ) !== $show_id || 
 	WP_CLI::error( 'Expected the temporary show and its ACF data in REST.' );
 }
 WP_CLI::success( 'Temporary shows verified and removed.' );
+
+require WP_CONTENT_DIR . '/wdt-tests/wp-env-upcoming.php';
