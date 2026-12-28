@@ -14,7 +14,8 @@ jobs:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.head_ref, 'dependabot/composer/minor-and-patch-') &&
+      (startsWith(github.head_ref, 'dependabot/composer/minor-and-patch-') ||
+       startsWith(github.head_ref, 'dependabot/github_actions/actions-minor-and-patch-')) &&
       !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
