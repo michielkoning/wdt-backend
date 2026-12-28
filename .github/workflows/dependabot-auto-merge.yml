@@ -1,0 +1,42 @@
+name: Auto-merge Dependabot updates
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/composer/minor-and-patch-') &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Enable squash auto-merge for verified Dependabot updates
+        shell: bash
+        run: |
+          commits=$(gh api "repos/$GH_REPO/pulls/$PR/commits")
+          if jq -e 'length == 1 and .[0].sha == env.SHA and
+            .[0].author.login == "dependabot[bot]" and .[0].commit.verification.verified' <<< "$commits"; then
+            gh pr merge "$PR" --auto --squash --match-head-commit "$SHA"
+            exit 0
+          fi
+
+          # A maintainer's push can leave native auto-merge enabled.
+          disable=$(gh pr view "$PR" --json headRefOid,autoMergeRequest | \
+            jq '.headRefOid == env.SHA and .autoMergeRequest != null')
+          if [[ "$disable" == true ]]; then
+            gh pr merge "$PR" --disable-auto
+          fi
